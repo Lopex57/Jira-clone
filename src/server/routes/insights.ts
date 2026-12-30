@@ -28,3 +28,9 @@ route("GET", "/search/quick", async ({ actor, query }) => {
   const text = (query.get("q") ?? "").trim().slice(0, 200);
   return text.length < 2 ? { issues: [], projects: [] } : quickSearch(actor, text);
 });
+
+route("GET", "/notifications", async ({ actor }) => db.notification.findMany({ where: { userId: actor.userId }, orderBy: { createdAt: "desc" }, take: 60, select: { id: true, type: true, title: true, link: true, readAt: true, createdAt: true } }));
+route("POST", "/notifications/read", async ({ actor, req }) => {
+  const { id } = await parse(req, z.object({ id: z.string().optional() }));
+  await db.notification.updateMany({ where: { userId: actor.userId, readAt: null, ...(id ? { id } : {}) }, data: { readAt: new Date() } });
+});

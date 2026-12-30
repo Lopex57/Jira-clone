@@ -1,15 +1,16 @@
 "use client";
 import clsx from "clsx";
-import { ChevronDown, CircleHelp, FolderPlus, Keyboard, LogOut, Menu as MenuIcon, Plus, Search, Settings, SlidersHorizontal, UserRound, Users } from "lucide-react";
+import { Bell, ChevronDown, CircleHelp, FolderPlus, Keyboard, LogOut, Menu as MenuIcon, Plus, Search, Settings, SlidersHorizontal, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useDeferredValue, useRef, useState } from "react";
-import { Avatar, Button } from "@/components/ui/kit";
+import { Avatar, Button, IconButton } from "@/components/ui/kit";
 import { Logo, ProjectIcon, TypeIcon } from "@/components/ui/marks";
-import { Menu } from "@/components/ui/menu";
-import { useMe, useProjects } from "@/hooks/queries";
+import { Menu, Popover } from "@/components/ui/menu";
+import { useAction, useMe, useNotices, useProjects } from "@/hooks/queries";
 import { api } from "@/lib/api";
+import { timeAgo } from "@/lib/dates";
 import type { IssueTypeName } from "@/lib/labels";
 import { useUi } from "@/store/ui";
 
@@ -38,6 +39,7 @@ export function Topbar() {
         items={[...(projects ?? []).filter((p) => !p.archived).slice(0, 12).map((p) => ({ label: `${p.name} (${p.key})`, onSelect: () => router.push(`/p/${p.key}/quadro`) })), "separator" as const, { label: "Ver todos os projetos", onSelect: () => router.push("/projetos") }, me?.canCreateProject && { label: "Criar projeto", icon: FolderPlus, onSelect: () => router.push("/projetos?novo=1") }]} />
       <QuickSearch />
       <Button variant="primary" icon={Plus} onClick={() => set({ createIssue: {} })} aria-label="Criar" className="shrink-0 max-sm:w-8 max-sm:px-0"><span className="hidden sm:inline">Criar</span></Button>
+      <Notices unread={me?.unread ?? 0} />
       <span className="hidden sm:inline"><Menu trigger={<Button variant="ghost" icon={CircleHelp} aria-label="Ajuda" />} items={[{ label: "Atalhos de teclado", icon: Keyboard, onSelect: () => set({ shortcuts: true }) }, { label: "Guia da busca avançada", icon: Search, onSelect: () => router.push("/busca?guia=1") }]} /></span>
       <span className="hidden sm:inline"><Menu trigger={<Button variant="ghost" icon={Settings} aria-label="Configurações" />} items={[{ label: "Perfil e segurança", icon: UserRound, onSelect: () => router.push("/perfil") }, { label: "Equipe e permissões", icon: Users, onSelect: () => router.push("/equipe") }, current && { label: "Configurações do projeto", icon: SlidersHorizontal, onSelect: () => router.push(`/p/${current.key}/configuracoes`) }]} /></span>
       <Menu trigger={<button type="button" aria-label="Sua conta" className="ml-1 rounded-full"><Avatar person={me} size={30} /></button>} header={me && <><p className="font-semibold">{me.name}</p><p className="text-xs text-soft">{me.email}</p></>}
@@ -82,5 +84,29 @@ function QuickSearch() {
         </ul>
       )}
     </div>
+  );
+}
+
+function Notices({ unread }: { unread: number }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const { data } = useNotices();
+  const read = useAction((id?: string) => api("POST", "/notifications/read", { id }));
+  return (
+    <Popover open={open} onOpenChange={setOpen} align="end" className="flex max-h-[70vh] w-[min(400px,calc(100vw-16px))] flex-col"
+      trigger={<button type="button" aria-label={`Notificações, ${unread} não lidas`} className="relative grid size-8 shrink-0 place-items-center rounded-md hover:bg-panel"><Bell size={17} />{unread > 0 && <span className="absolute -top-0.5 -right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-rust px-1 text-[10px] font-bold text-white">{unread > 99 ? "99+" : unread}</span>}</button>}>
+      <div className="flex items-center justify-between border-b px-4 py-2.5"><h2>Notificações</h2><button type="button" disabled={!unread} className="text-sm text-plum disabled:text-soft" onClick={() => read.mutate(undefined)}>Marcar todas como lidas</button></div>
+      <ul className="overflow-y-auto">
+        {data?.length === 0 && <li className="p-6 text-center text-soft">Avisos de atribuições, menções e prazos aparecem aqui.</li>}
+        {data?.map((n) => (
+          <li key={n.id} className="flex items-start border-b last:border-0 hover:bg-wash">
+            <button type="button" className="min-w-0 flex-1 px-4 py-2.5 text-left" onClick={() => { if (!n.readAt) read.mutate(n.id); setOpen(false); router.push(n.link); }}>
+              <p className={clsx(!n.readAt && "font-semibold")}>{n.title}</p><p className="text-xs text-soft">{timeAgo(n.createdAt)}</p>
+            </button>
+            {!n.readAt && <IconButton label="Marcar como lida" className="mt-1.5 mr-1" onClick={() => read.mutate(n.id)}><span className="size-2 rounded-full bg-plum" /></IconButton>}
+          </li>
+        ))}
+      </ul>
+    </Popover>
   );
 }
