@@ -3,6 +3,7 @@ import "@/server/routes/auth";
 import "@/server/routes/people";
 import "@/server/routes/projects";
 import "@/server/routes/issues";
+import "@/server/routes/planning";
 
 const handler = async (req: Request, { params }: { params: Promise<{ path: string[] }> }) => dispatch(req, (await params).path);
 
