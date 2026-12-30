@@ -1,6 +1,6 @@
 "use client";
 import clsx from "clsx";
-import { Blocks, Columns3, FolderKanban, IterationCw, ListTodo, PanelLeftClose, PanelLeftOpen, Settings, Tags, TextSearch, Users, X, type LucideIcon } from "lucide-react";
+import { Blocks, ChartNoAxesGantt, Columns3, FolderKanban, IterationCw, ListTodo, PanelLeftClose, PanelLeftOpen, Settings, Tags, TextSearch, Users, X, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { useEffect } from "react";
@@ -14,7 +14,7 @@ type Item = [slug: string, label: string, icon: LucideIcon, scrumOnly?: boolean]
 const GENERAL: Item[] = [["/projetos", "Projetos", FolderKanban], ["/equipe", "Equipe", Users]];
 const PROJECT: Item[] = [
   ["quadro", "Quadro", Columns3], ["backlog", "Backlog", ListTodo, true], ["sprints", "Sprints", IterationCw, true], ["lista", "Lista de tarefas", TextSearch],
-  ["componentes", "Componentes", Blocks], ["versoes", "Versões", Tags], ["configuracoes", "Configurações", Settings],
+  ["cronograma", "Cronograma", ChartNoAxesGantt], ["componentes", "Componentes", Blocks], ["versoes", "Versões", Tags], ["configuracoes", "Configurações", Settings],
 ];
 
 export function Sidebar() {
