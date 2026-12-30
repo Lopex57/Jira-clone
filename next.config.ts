@@ -6,7 +6,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   env: { NEXT_PUBLIC_REALTIME_PATH: process.env.VERCEL ? "/conexao" : "/tempo-real" },
   allowedDevOrigins: ["127.0.0.1"],
-  serverExternalPackages: ["pg", "@prisma/adapter-pg", "nodemailer", "sanitize-html"],
+  serverExternalPackages: ["pg", "@prisma/adapter-pg", "nodemailer"],
   async headers() {
     const csp = [
       "default-src 'self'",
