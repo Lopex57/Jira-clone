@@ -1,6 +1,6 @@
 "use client";
 import clsx from "clsx";
-import { FolderKanban, IterationCw, PanelLeftClose, PanelLeftOpen, Settings, Users, X, type LucideIcon } from "lucide-react";
+import { Columns3, FolderKanban, IterationCw, PanelLeftClose, PanelLeftOpen, Settings, Users, X, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { useEffect } from "react";
@@ -13,7 +13,7 @@ import { useUi } from "@/store/ui";
 type Item = [slug: string, label: string, icon: LucideIcon, scrumOnly?: boolean];
 const GENERAL: Item[] = [["/projetos", "Projetos", FolderKanban], ["/equipe", "Equipe", Users]];
 const PROJECT: Item[] = [
-  ["sprints", "Sprints", IterationCw, true], 
+  ["quadro", "Quadro", Columns3], ["sprints", "Sprints", IterationCw, true], 
   ["configuracoes", "Configurações", Settings],
 ];
 
