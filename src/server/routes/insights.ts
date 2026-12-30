@@ -5,6 +5,7 @@ import { db } from "../db";
 import { badRequest, notFound } from "../errors";
 import { parse, route } from "../http";
 import { dashboard, projectReport, sprintReport } from "../services/reports";
+import { quickSearch, searchIssues } from "../services/search";
 
 route("GET", "/dashboard", async ({ actor, query }) => dashboard(actor, query.get("project"), Math.min(365, Math.max(7, Number(query.get("days")) || 30))));
 
@@ -20,4 +21,10 @@ route("GET", "/sprints/:id/report", async ({ actor, params }) => {
   if (!sprint) throw notFound("Sprint não encontrado.");
   await projectAccess(actor, sprint.projectId, "view");
   return sprintReport(sprint.id);
+});
+
+route("GET", "/search", async ({ actor, query }) => searchIssues(actor, (query.get("q") ?? "").slice(0, 4000), Math.max(0, Number(query.get("page")) || 0)));
+route("GET", "/search/quick", async ({ actor, query }) => {
+  const text = (query.get("q") ?? "").trim().slice(0, 200);
+  return text.length < 2 ? { issues: [], projects: [] } : quickSearch(actor, text);
 });

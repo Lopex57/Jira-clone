@@ -8,7 +8,7 @@ import { useUi } from "@/store/ui";
 import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
 
-const SHORTCUTS: [string, string][] = [["c", "Criar tarefa"], ["g depois i", "Visão geral"], ["g depois p", "Projetos"], ["g depois q", "Quadro do projeto atual"], ["g depois b", "Backlog do projeto atual"], ["[", "Recolher ou abrir a barra lateral"], ["?", "Ver os atalhos"], ["Espaço, setas, Espaço", "Mover o cartão em foco pelo teclado"]];
+const SHORTCUTS: [string, string][] = [["c", "Criar tarefa"], ["/", "Buscar"], ["g depois i", "Visão geral"], ["g depois p", "Projetos"], ["g depois q", "Quadro do projeto atual"], ["g depois b", "Backlog do projeto atual"], ["[", "Recolher ou abrir a barra lateral"], ["?", "Ver os atalhos"], ["Espaço, setas, Espaço", "Mover o cartão em foco pelo teclado"]];
 
 function useShortcuts() {
   const router = useRouter();
@@ -26,6 +26,7 @@ function useShortcuts() {
       }
       if (e.key === "g") pending = Date.now();
       else if (e.key === "c") e.preventDefault(), set({ createIssue: {} });
+      else if (e.key === "/") e.preventDefault(), document.getElementById("busca-global")?.focus();
       else if (e.key === "[") set({ collapsed: !useUi.getState().collapsed });
       else if (e.key === "?") set({ shortcuts: true });
     };

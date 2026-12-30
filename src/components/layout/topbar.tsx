@@ -1,14 +1,16 @@
 "use client";
 import clsx from "clsx";
-import { ChevronDown, CircleHelp, FolderPlus, Keyboard, LogOut, Menu as MenuIcon, Plus, Settings, SlidersHorizontal, UserRound, Users } from "lucide-react";
+import { ChevronDown, CircleHelp, FolderPlus, Keyboard, LogOut, Menu as MenuIcon, Plus, Search, Settings, SlidersHorizontal, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useDeferredValue, useRef, useState } from "react";
 import { Avatar, Button } from "@/components/ui/kit";
-import { Logo, ProjectIcon } from "@/components/ui/marks";
+import { Logo, ProjectIcon, TypeIcon } from "@/components/ui/marks";
 import { Menu } from "@/components/ui/menu";
 import { useMe, useProjects } from "@/hooks/queries";
 import { api } from "@/lib/api";
+import type { IssueTypeName } from "@/lib/labels";
 import { useUi } from "@/store/ui";
 
 export function Topbar() {
@@ -34,11 +36,51 @@ export function Topbar() {
       <Link href="/" className="flex items-center gap-2 px-1 text-lg font-bold tracking-tight" aria-label="Trama, visão geral"><Logo /><span className="hidden sm:inline">Trama</span></Link>
       <Menu align="start" trigger={<Button variant="ghost" className="max-w-52 max-md:hidden">{current ? <><ProjectIcon {...current} size={18} /><span className="truncate">{current.name}</span></> : "Projetos"}<ChevronDown size={14} /></Button>}
         items={[...(projects ?? []).filter((p) => !p.archived).slice(0, 12).map((p) => ({ label: `${p.name} (${p.key})`, onSelect: () => router.push(`/p/${p.key}/quadro`) })), "separator" as const, { label: "Ver todos os projetos", onSelect: () => router.push("/projetos") }, me?.canCreateProject && { label: "Criar projeto", icon: FolderPlus, onSelect: () => router.push("/projetos?novo=1") }]} />
+      <QuickSearch />
       <Button variant="primary" icon={Plus} onClick={() => set({ createIssue: {} })} aria-label="Criar" className="shrink-0 max-sm:w-8 max-sm:px-0"><span className="hidden sm:inline">Criar</span></Button>
-      <span className="hidden sm:inline"><Menu trigger={<Button variant="ghost" icon={CircleHelp} aria-label="Ajuda" />} items={[{ label: "Atalhos de teclado", icon: Keyboard, onSelect: () => set({ shortcuts: true }) }]} /></span>
+      <span className="hidden sm:inline"><Menu trigger={<Button variant="ghost" icon={CircleHelp} aria-label="Ajuda" />} items={[{ label: "Atalhos de teclado", icon: Keyboard, onSelect: () => set({ shortcuts: true }) }, { label: "Guia da busca avançada", icon: Search, onSelect: () => router.push("/busca?guia=1") }]} /></span>
       <span className="hidden sm:inline"><Menu trigger={<Button variant="ghost" icon={Settings} aria-label="Configurações" />} items={[{ label: "Perfil e segurança", icon: UserRound, onSelect: () => router.push("/perfil") }, { label: "Equipe e permissões", icon: Users, onSelect: () => router.push("/equipe") }, current && { label: "Configurações do projeto", icon: SlidersHorizontal, onSelect: () => router.push(`/p/${current.key}/configuracoes`) }]} /></span>
       <Menu trigger={<button type="button" aria-label="Sua conta" className="ml-1 rounded-full"><Avatar person={me} size={30} /></button>} header={me && <><p className="font-semibold">{me.name}</p><p className="text-xs text-soft">{me.email}</p></>}
         items={[{ label: "Perfil e segurança", icon: UserRound, onSelect: () => router.push("/perfil") }, ...(me && me.workspaces.length > 1 ? ["separator" as const, ...me.workspaces.map((w) => ({ label: w.id === me.workspaceId ? `${w.name} (atual)` : `Mudar para ${w.name}`, disabled: w.id === me.workspaceId, onSelect: () => void switchWorkspace(w.id) }))] : []), "separator", { label: "Sair", icon: LogOut, onSelect: () => void logout() }]} />
     </header>
+  );
+}
+
+function QuickSearch() {
+  const router = useRouter();
+  const [text, setText] = useState("");
+  const [open, setOpen] = useState(false);
+  const [cursor, setCursor] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
+  const q = useDeferredValue(text.trim());
+  const { data, isFetching } = useQuery({ queryKey: ["search", "quick", q], enabled: q.length > 1, refetchInterval: false, queryFn: () => api<{ issues: { key: string; projectKey: string; title: string; type: IssueTypeName; status: string }[]; projects: { key: string; name: string; icon: string; color: string }[] }>("GET", `/search/quick?q=${encodeURIComponent(q)}`) });
+  const results = [
+    ...(data?.issues.map((i) => ({ href: `/p/${i.projectKey}/resumo?tarefa=${i.key}`, id: i.key, node: <><TypeIcon type={i.type} /><span className="shrink-0 text-soft">{i.key}</span><span className="truncate">{i.title}</span></> })) ?? []),
+    ...(data?.projects.map((p) => ({ href: `/p/${p.key}/resumo`, id: p.key, node: <><ProjectIcon {...p} size={18} /><span className="truncate">{p.name}</span></> })) ?? []),
+    { href: `/busca?q=${encodeURIComponent(`text ~ "${q.replace(/["\\]/g, "\\$&")}"`)}`, id: "tudo", node: <><Search size={16} />Ver todos os resultados</> },
+  ];
+  const go = (href: string) => {
+    setOpen(false);
+    setText("");
+    router.push(href);
+  };
+  return (
+    <div ref={box} className="relative ml-auto w-full max-w-md min-w-0" onBlur={(e) => !box.current?.contains(e.relatedTarget) && setOpen(false)}>
+      <Search size={16} className="pointer-events-none absolute top-2 left-2.5 text-soft" />
+      <input id="busca-global" type="search" role="combobox" aria-expanded={open && q.length > 1} aria-controls="resultados-busca" aria-label="Buscar tarefas e projetos" placeholder="Buscar" className="field h-8 pl-8" value={text}
+        onChange={(e) => (setText(e.target.value), setOpen(true), setCursor(0))} onFocus={() => setOpen(true)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown") e.preventDefault(), setCursor((c) => Math.min(c + 1, results.length - 1));
+          if (e.key === "ArrowUp") e.preventDefault(), setCursor((c) => Math.max(c - 1, 0));
+          if (e.key === "Escape") setOpen(false);
+          if (e.key === "Enter" && q.length > 1) go(results[cursor].href);
+        }} />
+      {open && q.length > 1 && (
+        <ul id="resultados-busca" role="listbox" className="absolute inset-x-0 top-10 z-50 overflow-hidden rounded-lg border bg-white py-1 shadow-xl max-sm:fixed max-sm:inset-x-2 max-sm:top-14">
+          {data && !data.issues.length && !data.projects.length && !isFetching && <li className="px-3 py-2 text-soft">Nada encontrado para “{q}”.</li>}
+          {results.map((r, i) => <li key={r.id} role="option" aria-selected={i === cursor}><button type="button" tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={() => go(r.href)} className={clsx("flex w-full items-center gap-2 px-3 py-1.5 text-left", i === cursor ? "bg-plum-wash" : "hover:bg-wash")}>{r.node}</button></li>)}
+        </ul>
+      )}
+    </div>
   );
 }

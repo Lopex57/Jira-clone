@@ -11,7 +11,7 @@ import { PROJECT_TYPE_LABEL } from "@/lib/labels";
 import { useUi } from "@/store/ui";
 
 type Item = [slug: string, label: string, icon: LucideIcon, scrumOnly?: boolean];
-const GENERAL: Item[] = [["/", "Visão geral", House], ["/projetos", "Projetos", FolderKanban], ["/equipe", "Equipe", Users]];
+const GENERAL: Item[] = [["/", "Visão geral", House], ["/projetos", "Projetos", FolderKanban], ["/busca", "Busca avançada", TextSearch], ["/equipe", "Equipe", Users]];
 const PROJECT: Item[] = [
   ["resumo", "Resumo", ClipboardList], ["quadro", "Quadro", Columns3], ["backlog", "Backlog", ListTodo, true], ["sprints", "Sprints", IterationCw, true], ["lista", "Lista de tarefas", TextSearch],
   ["cronograma", "Cronograma", ChartNoAxesGantt], ["calendario", "Calendário", CalendarDays], ["relatorios", "Relatórios", BarChart3], ["componentes", "Componentes", Blocks], ["versoes", "Versões", Tags], ["configuracoes", "Configurações", Settings],
