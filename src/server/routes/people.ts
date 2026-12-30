@@ -2,6 +2,7 @@ import { z } from "zod";
 import { can } from "@/lib/permissions";
 import { newToken, sha256, type Actor } from "../auth";
 import { db } from "../db";
+import { appUrl } from "../env";
 import { badRequest, forbidden } from "../errors";
 import { parse, route } from "../http";
 import { sendMail } from "../mail";
@@ -23,7 +24,7 @@ route("POST", "/people/invites", async ({ actor, req }) => {
   if (await db.workspaceMember.count({ where: { workspaceId: actor.workspaceId, user: { email: data.email } } })) throw badRequest("Essa pessoa já participa do espaço.");
   const token = newToken();
   await db.invite.create({ data: { ...data, workspaceId: actor.workspaceId, tokenHash: sha256(token), expiresAt: new Date(Date.now() + 7 * 86_400_000) } });
-  const link = `${process.env.APP_URL ?? "http://localhost:3000"}/convite?token=${token}`;
+  const link = `${appUrl()}/convite?token=${token}`;
   await sendMail(data.email, `${actor.name} convidou você para o Trama`, `Aceite o convite em até sete dias:\n${link}`);
   return { link };
 });

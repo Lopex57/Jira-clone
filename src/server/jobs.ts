@@ -23,9 +23,14 @@ export async function runDueJobs() {
       }),
     );
     if (!late) continue;
-    const marked = await db.activityLog.count({ where: { issueId: issue.id, action: "issue.overdue", toValue: due } });
-    if (marked) continue;
-    await db.activityLog.create({ data: { projectId: issue.projectId, issueId: issue.id, action: "issue.overdue", toValue: due } });
+    // A trava por tarefa impede registro duplicado quando duas instâncias verificam ao mesmo tempo.
+    const first = await db.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "Issue" WHERE id = ${issue.id} FOR UPDATE`;
+      if (await tx.activityLog.count({ where: { issueId: issue.id, action: "issue.overdue", toValue: due } })) return false;
+      await tx.activityLog.create({ data: { projectId: issue.projectId, issueId: issue.id, action: "issue.overdue", toValue: due } });
+      return true;
+    });
+    if (!first) continue;
     await runAutomations([{ trigger: "ISSUE_OVERDUE", projectId: issue.projectId, issueId: issue.id, dedupe }]);
   }
 }

@@ -1,9 +1,12 @@
+import { after } from "next/server";
 import { z } from "zod";
 import { addDays, diffDays, localDay } from "@/lib/dates";
 import { projectAccess } from "../access";
 import { db } from "../db";
 import { badRequest, notFound } from "../errors";
+import { onVercel } from "../env";
 import { parse, route } from "../http";
+import { runDueJobs } from "../jobs";
 import { dashboard, projectReport, sprintReport } from "../services/reports";
 import { quickSearch, searchIssues } from "../services/search";
 
@@ -29,7 +32,21 @@ route("GET", "/search/quick", async ({ actor, query }) => {
   return text.length < 2 ? { issues: [], projects: [] } : quickSearch(actor, text);
 });
 
-route("GET", "/notifications", async ({ actor }) => db.notification.findMany({ where: { userId: actor.userId }, orderBy: { createdAt: "desc" }, take: 60, select: { id: true, type: true, title: true, link: true, readAt: true, createdAt: true } }));
+/**
+ * Na Vercel não há processo ligado o tempo todo. A verificação de prazos roda depois da resposta
+ * quando alguém consulta os avisos, no máximo a cada dez minutos por instância.
+ */
+let lastDueCheck = 0;
+function checkDueDates() {
+  if (!onVercel() || Date.now() - lastDueCheck < 600_000) return;
+  lastDueCheck = Date.now();
+  after(() => runDueJobs().catch((e) => console.error("Falha nos avisos de prazo:", e)));
+}
+
+route("GET", "/notifications", async ({ actor }) => {
+  checkDueDates();
+  return db.notification.findMany({ where: { userId: actor.userId }, orderBy: { createdAt: "desc" }, take: 60, select: { id: true, type: true, title: true, link: true, readAt: true, createdAt: true } });
+});
 route("POST", "/notifications/read", async ({ actor, req }) => {
   const { id } = await parse(req, z.object({ id: z.string().optional() }));
   await db.notification.updateMany({ where: { userId: actor.userId, readAt: null, ...(id ? { id } : {}) }, data: { readAt: new Date() } });

@@ -26,7 +26,7 @@ export function useRealtime() {
       void client.invalidateQueries({ predicate: (q) => roots.has(String(q.queryKey[0])) });
     };
     const connect = () => {
-      socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/tempo-real`);
+      socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}${process.env.NEXT_PUBLIC_REALTIME_PATH}`);
       socket.onopen = () => {
         if (retry > 1000) void client.invalidateQueries();
         retry = 1000;
