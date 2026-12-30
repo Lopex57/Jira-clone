@@ -4,6 +4,7 @@ import { useEffect, type ReactNode } from "react";
 import { CreateIssue } from "@/components/issue/create-issue";
 import { IssueModal } from "@/components/issue/issue-modal";
 import { Modal } from "@/components/ui/kit";
+import { useRealtime } from "@/hooks/use-realtime";
 import { useUi } from "@/store/ui";
 import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
@@ -36,6 +37,7 @@ function useShortcuts() {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  useRealtime();
   useShortcuts();
   const { shortcuts, set, createIssue } = useUi();
   return (
