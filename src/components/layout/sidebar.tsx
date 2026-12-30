@@ -1,6 +1,6 @@
 "use client";
 import clsx from "clsx";
-import { BarChart3, Blocks, CalendarDays, ChartNoAxesGantt, ClipboardList, Columns3, FolderKanban, House, IterationCw, ListTodo, PanelLeftClose, PanelLeftOpen, Settings, Tags, TextSearch, Users, X, type LucideIcon } from "lucide-react";
+import { BarChart3, Blocks, CalendarDays, ChartNoAxesGantt, ClipboardList, Columns3, FolderKanban, House, IterationCw, ListTodo, PanelLeftClose, PanelLeftOpen, Settings, Tags, TextSearch, Users, X, Zap, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { useEffect } from "react";
@@ -14,7 +14,7 @@ type Item = [slug: string, label: string, icon: LucideIcon, scrumOnly?: boolean]
 const GENERAL: Item[] = [["/", "Visão geral", House], ["/projetos", "Projetos", FolderKanban], ["/busca", "Busca avançada", TextSearch], ["/equipe", "Equipe", Users]];
 const PROJECT: Item[] = [
   ["resumo", "Resumo", ClipboardList], ["quadro", "Quadro", Columns3], ["backlog", "Backlog", ListTodo, true], ["sprints", "Sprints", IterationCw, true], ["lista", "Lista de tarefas", TextSearch],
-  ["cronograma", "Cronograma", ChartNoAxesGantt], ["calendario", "Calendário", CalendarDays], ["relatorios", "Relatórios", BarChart3], ["componentes", "Componentes", Blocks], ["versoes", "Versões", Tags], ["configuracoes", "Configurações", Settings],
+  ["cronograma", "Cronograma", ChartNoAxesGantt], ["calendario", "Calendário", CalendarDays], ["relatorios", "Relatórios", BarChart3], ["componentes", "Componentes", Blocks], ["versoes", "Versões", Tags], ["automacoes", "Automações", Zap], ["configuracoes", "Configurações", Settings],
 ];
 
 export function Sidebar() {
