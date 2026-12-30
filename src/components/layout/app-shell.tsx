@@ -1,12 +1,14 @@
 "use client";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
+import { CreateIssue } from "@/components/issue/create-issue";
+import { IssueModal } from "@/components/issue/issue-modal";
 import { Modal } from "@/components/ui/kit";
 import { useUi } from "@/store/ui";
 import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
 
-const SHORTCUTS: [string, string][] = [["g depois i", "Visão geral"], ["g depois p", "Projetos"], ["g depois q", "Quadro do projeto atual"], ["g depois b", "Backlog do projeto atual"], ["[", "Recolher ou abrir a barra lateral"], ["?", "Ver os atalhos"], ["Espaço, setas, Espaço", "Mover o cartão em foco pelo teclado"]];
+const SHORTCUTS: [string, string][] = [["c", "Criar tarefa"], ["g depois i", "Visão geral"], ["g depois p", "Projetos"], ["g depois q", "Quadro do projeto atual"], ["g depois b", "Backlog do projeto atual"], ["[", "Recolher ou abrir a barra lateral"], ["?", "Ver os atalhos"], ["Espaço, setas, Espaço", "Mover o cartão em foco pelo teclado"]];
 
 function useShortcuts() {
   const router = useRouter();
@@ -23,6 +25,7 @@ function useShortcuts() {
         if (target) return e.preventDefault(), router.push(target);
       }
       if (e.key === "g") pending = Date.now();
+      else if (e.key === "c") e.preventDefault(), set({ createIssue: {} });
       else if (e.key === "[") set({ collapsed: !useUi.getState().collapsed });
       else if (e.key === "?") set({ shortcuts: true });
     };
@@ -33,7 +36,7 @@ function useShortcuts() {
 
 export function AppShell({ children }: { children: ReactNode }) {
   useShortcuts();
-  const { shortcuts, set } = useUi();
+  const { shortcuts, set, createIssue } = useUi();
   return (
     <div className="flex h-dvh flex-col">
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:z-[90] focus:bg-white focus:p-2">Ir para o conteúdo</a>
@@ -42,6 +45,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Sidebar />
         <main id="conteudo" className="min-w-0 flex-1 overflow-y-auto">{children}</main>
       </div>
+      {createIssue && <CreateIssue />}
+      <IssueModal />
       <Modal title="Atalhos de teclado" open={shortcuts} onClose={() => set({ shortcuts: false })} size="sm">
         <dl className="divide-y">{SHORTCUTS.map(([k, label]) => <div key={k} className="flex justify-between gap-4 py-2"><dt>{label}</dt><dd><kbd className="rounded-sm border bg-wash px-1.5 py-0.5 font-sans text-xs">{k}</kbd></dd></div>)}</dl>
       </Modal>
