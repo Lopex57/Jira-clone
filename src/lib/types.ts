@@ -1,6 +1,7 @@
 import type { RoleName } from "./permissions";
 import type { CategoryName, IssueTypeName, PriorityName } from "./labels";
 export type { IssueCard, IssueDetail } from "@/server/services/issues";
+export type { Dashboard, ProjectReport, SprintReport } from "@/server/services/reports";
 
 export type Person = { id: string; name: string; avatarColor: string; jobTitle: string | null; role: RoleName; isMember: boolean };
 export type Status = { id: string; name: string; category: CategoryName; position: number; wipLimit: number | null };
