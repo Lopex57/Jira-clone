@@ -1,6 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
 import { z } from "zod";
 import { can } from "@/lib/permissions";
 import { issueAccess, projectAccess, projectPeople } from "../access";
@@ -9,6 +7,7 @@ import { badRequest, forbidden, notFound } from "../errors";
 import { emit } from "../events";
 import { parse, route } from "../http";
 import { sniff } from "../services/files";
+import { readStoredFile, removeFile, saveFile } from "../storage";
 import { addDependency, cardInclude, createIssue, createIssueSchema, deleteIssue, issueDetail, moveIssueSchema, toCard, updateIssue, updateIssueSchema } from "../services/issues";
 import { issueLink, notify } from "../services/notifications";
 
@@ -68,21 +67,20 @@ route("DELETE", "/comments/:id", async ({ actor, params }) => {
   await emit(db, { workspaceId: actor.workspaceId, kind: "issue", projectId: project.id, issueId: issue.id });
 });
 
-const MAX_SIZE = 10 * 1024 * 1024;
-const uploadDir = () => resolve(/* turbopackIgnore: true */ process.env.UPLOAD_DIR || "./uploads");
+/** A Vercel recusa requisições acima de 4,5 MB; o limite vale em todo lugar para o comportamento ser igual. */
+const MAX_SIZE = 4 * 1024 * 1024;
 
 route("POST", "/issues/:ref/attachments", async ({ actor, params, req }) => {
   const { issue, project } = await issueAccess(actor, params.ref, "issue.edit");
-  if (Number(req.headers.get("content-length") ?? 0) > MAX_SIZE + 10_000) throw badRequest("O arquivo passa do limite de 10 MB.");
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_SIZE + 10_000) throw badRequest("O arquivo passa do limite de 4 MB.");
   const file = (await req.formData()).get("file");
   if (!(file instanceof File) || !file.size) throw badRequest("Escolha um arquivo.");
-  if (file.size > MAX_SIZE) throw badRequest("O arquivo passa do limite de 10 MB.");
+  if (file.size > MAX_SIZE) throw badRequest("O arquivo passa do limite de 4 MB.");
   const bytes = Buffer.from(await file.arrayBuffer());
   const mimeType = sniff(bytes, file.name);
   if (!mimeType) throw badRequest("Formato não aceito. Envie imagem, PDF, documento do Office, ZIP ou texto.");
   const storageKey = randomUUID();
-  await mkdir(uploadDir(), { recursive: true });
-  await writeFile(join(uploadDir(), storageKey), bytes);
+  await saveFile(storageKey, bytes, mimeType);
   const fileName = file.name.replace(/[\\/\r\n"\0]/g, "_").slice(-200);
   await db.$transaction(async (tx) => {
     await tx.attachment.create({ data: { issueId: issue.id, uploaderId: actor.userId, fileName, mimeType, size: file.size, storageKey } });
@@ -95,10 +93,9 @@ route("GET", "/attachments/:id", async ({ actor, params }) => {
   if (!file) throw notFound("Anexo não encontrado.");
   await issueAccess(actor, file.issueId, "view");
   const disposition = file.mimeType.startsWith("image/") ? "inline" : "attachment";
-  const body = await readFile(join(uploadDir(), file.storageKey)).catch(() => {
-    throw notFound("O arquivo não está mais no servidor.");
-  });
-  return new Response(new Uint8Array(body), {
+  const body = await readStoredFile(file.storageKey);
+  if (!body) throw notFound("O arquivo não está mais no servidor.");
+  return new Response(body, {
     headers: { "Content-Type": file.mimeType, "Content-Disposition": `${disposition}; filename*=UTF-8''${encodeURIComponent(file.fileName)}`, "X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=3600" },
   });
 });
@@ -108,7 +105,7 @@ route("DELETE", "/attachments/:id", async ({ actor, params }) => {
   const { project, role } = await issueAccess(actor, file.issueId, "issue.edit");
   if (file.uploaderId !== actor.userId && !can(role, "project.edit")) throw forbidden();
   await db.attachment.delete({ where: { id: file.id } });
-  await unlink(join(uploadDir(), file.storageKey)).catch(() => {});
+  await removeFile(file.storageKey);
   await db.activityLog.create({ data: { projectId: project.id, issueId: file.issueId, actorId: actor.userId, action: "attachment.deleted", fromValue: file.fileName } });
   await emit(db, { workspaceId: actor.workspaceId, kind: "issue", projectId: project.id, issueId: file.issueId });
 });

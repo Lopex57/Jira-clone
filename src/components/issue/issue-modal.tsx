@@ -180,7 +180,7 @@ function Attachments({ issue, editable, meId, canManage }: { issue: IssueDetail;
     <section onDragOver={(e) => editable && e.preventDefault()} onDrop={(e) => { if (!editable) return; e.preventDefault(); if (e.dataTransfer.files.length) upload.mutate([...e.dataTransfer.files]); }}>
       <div className="mb-2 flex items-center justify-between"><h2>Anexos</h2>{editable && <Button variant="ghost" icon={Paperclip} loading={upload.isPending} onClick={() => input.current?.click()}>Anexar arquivo</Button>}</div>
       <input ref={input} type="file" multiple hidden aria-label="Arquivo para anexar" onChange={(e) => { if (e.target.files?.length) upload.mutate([...e.target.files]); e.target.value = ""; }} />
-      {!issue.attachmentList.length ? <p className="text-soft">{editable ? "Arraste arquivos para cá ou use o botão. Até 10 MB cada." : "Nenhum anexo."}</p> : (
+      {!issue.attachmentList.length ? <p className="text-soft">{editable ? "Arraste arquivos para cá ou use o botão. Até 4 MB cada." : "Nenhum anexo."}</p> : (
         <ul className="grid gap-2 sm:grid-cols-2">{issue.attachmentList.map((a) => <li key={a.id} className="flex items-center gap-2 rounded-md border p-2">
           {a.mimeType.startsWith("image/") ? <img src={`/api/attachments/${a.id}`} alt="" className="size-10 rounded-sm object-cover" /> : <span className="grid size-10 place-items-center rounded-sm bg-panel"><Paperclip size={16} /></span>}
           <div className="min-w-0 flex-1"><p className="truncate font-medium">{a.fileName}</p><p className="text-xs text-soft">{fileSize(a.size)}, {a.uploader}</p></div>

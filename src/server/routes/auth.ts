@@ -2,6 +2,7 @@ import { z } from "zod";
 import { can } from "@/lib/permissions";
 import { checkPassword, createSession, hashPassword, newToken, sessionCookie, sha256 } from "../auth";
 import { db } from "../db";
+import { appUrl } from "../env";
 import { badRequest, HttpError, notFound } from "../errors";
 import { clientIp, parse, publicRoute, rateLimit, route } from "../http";
 import { sendMail } from "../mail";
@@ -11,7 +12,6 @@ const email = z.email("Informe um e-mail válido.").trim().toLowerCase().max(200
 const password = z.string().min(8, "A senha precisa de pelo menos 8 caracteres.").max(72, "Use no máximo 72 caracteres.");
 const name = z.string().trim().min(2, "Informe seu nome.").max(80);
 const limit = (req: Request, action: string) => rateLimit(`${action}:${clientIp(req)}`, Number(process.env.AUTH_RATE_LIMIT || 15));
-const appUrl = () => process.env.APP_URL ?? "http://localhost:3000";
 
 async function signIn(req: Request, userId: string, workspaceId: string) {
   const { token, expiresAt } = await createSession(userId, workspaceId, req.headers.get("user-agent"));

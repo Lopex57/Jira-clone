@@ -12,7 +12,7 @@ import { Client } from "pg";
 
 async function main() {
   const dir = join(process.cwd(), "prisma/migrations");
-  const client = new Client({ connectionString: process.env.DATABASE_URL });
+  const client = new Client({ connectionString: process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL });
   await client.connect();
   if (process.argv.includes("--reset")) {
     await client.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public;');

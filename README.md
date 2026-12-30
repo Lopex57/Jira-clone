@@ -10,6 +10,7 @@ Os fluxos de trabalho são inspirados em ferramentas como o Jira. O nome, a marc
 
 - [Funcionalidades](#funcionalidades)
 - [Rodar no computador](#rodar-no-computador)
+- [Publicar na Vercel](#publicar-na-vercel)
 - [Tecnologias](#tecnologias)
 - [Arquitetura](#arquitetura)
 - [Banco de dados](#banco-de-dados)
@@ -76,6 +77,22 @@ Senha de todas: `trama-demo-2026`. Existem só no banco local criado por `db:see
 | `npm run db:reset` | **Apaga** o banco e recria a demonstração |
 | `npm test` | Testes unitários |
 | `npm run test:e2e` | Testes no navegador |
+
+## Publicar na Vercel
+
+1. Importe este repositório na Vercel.
+2. Em **Storage**, conecte ao projeto um banco PostgreSQL (Neon, região São Paulo) e um armazenamento **Blob** privado. As variáveis são criadas sozinhas.
+3. Publique. A compilação de produção aplica as migrações antes de subir a versão.
+
+O `vercel.json` já define a região São Paulo e o comando de compilação. O banco começa vazio: crie a primeira conta pela tela de cadastro. Não rode `db:seed` nele, porque as contas de demonstração têm senha pública.
+
+O que muda em relação ao computador:
+
+| Parte | No computador | Na Vercel |
+|---|---|---|
+| Tempo real | `server.ts`, em `/tempo-real` | Função em `/conexao`, que reconecta a cada 5 minutos |
+| Avisos de prazo | A cada 10 minutos | Quando alguém está usando o sistema, no máximo a cada 10 minutos |
+| Anexos | Pasta `uploads` | Armazenamento Blob privado |
 
 ## Tecnologias
 
@@ -228,11 +245,11 @@ npm run build
 ## Limites conhecidos
 
 - O limite de requisições fica na memória do processo. Com mais de uma instância, use Redis.
-- Atrás de um proxy, o limite de tentativas de login enxerga o endereço do proxy. Ajuste `x-trama-ip` em `server.ts`.
+- Fora da Vercel e atrás de um proxy, o limite de tentativas de login enxerga o endereço do proxy. Ajuste `x-trama-ip` em `server.ts`.
 - Sem `SMTP_URL`, os e-mails (recuperação e convite) aparecem no terminal.
 - O quadro carrega todas as tarefas do projeto de uma vez. Serve para alguns milhares; acima disso, será preciso paginar.
 - Os gráficos de sprint usam os story points atuais: reestimar uma tarefa muda também os dias anteriores.
-- Os anexos ficam no disco do servidor, sem verificação de vírus.
+- Os anexos têm limite de 4 MB e não passam por verificação de vírus.
 - Avatar é cor com iniciais; não há envio de foto.
 - Uma ação de automação não dispara outras regras, para evitar ciclos.
 - A linha de comando do Prisma 7 traz dependências com avisos de segurança no `npm audit`. A correção exige migrar para o Prisma 8.

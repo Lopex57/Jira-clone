@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { db } from "./db";
+import { appUrl } from "./env";
 import type { RoleName } from "@/lib/permissions";
 
 export const COOKIE = "trama_sessao";
@@ -24,7 +25,7 @@ export async function createSession(userId: string, workspaceId: string, userAge
 }
 
 export function sessionCookie(token: string, expiresAt: Date) {
-  const secure = process.env.APP_URL?.startsWith("https://") ? "; Secure" : "";
+  const secure = appUrl().startsWith("https://") ? "; Secure" : "";
   return `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Expires=${expiresAt.toUTCString()}${secure}`;
 }
 

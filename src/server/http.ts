@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { Prisma } from "./db";
 import { actorFromCookie, type Actor } from "./auth";
+import { appUrl, onVercel } from "./env";
 import { HttpError } from "./errors";
 
 z.config(z.locales.pt());
@@ -43,12 +44,12 @@ export function rateLimit(key: string, max: number, windowMs = 60_000) {
   if (++bucket.count > max) throw new HttpError(429, "Muitas tentativas em pouco tempo. Aguarde um minuto e tente de novo.");
 }
 
-/** O server.ts preenche este cabeçalho com o endereço real da conexão. */
-export const clientIp = (req: Request) => req.headers.get("x-trama-ip") ?? "local";
+/** Cabeçalhos que o visitante não consegue forjar: a Vercel escreve x-real-ip; o server.ts escreve x-trama-ip. */
+export const clientIp = (req: Request) => req.headers.get(onVercel() ? "x-real-ip" : "x-trama-ip") ?? "local";
 
 function checkOrigin(req: Request) {
   const origin = req.headers.get("origin");
-  const allowed = [req.headers.get("host"), process.env.APP_URL && new URL(process.env.APP_URL).host];
+  const allowed = [req.headers.get("host"), new URL(appUrl()).host];
   if (!origin || !allowed.includes(URL.canParse(origin) ? new URL(origin).host : "")) {
     throw new HttpError(403, "Origem da requisição não autorizada.");
   }
