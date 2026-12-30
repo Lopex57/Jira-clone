@@ -1,0 +1,460 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  MEMBER
+  VIEWER
+}
+
+enum ProjectType {
+  SCRUM
+  KANBAN
+  TASKS
+}
+
+enum IssueType {
+  EPIC
+  STORY
+  TASK
+  BUG
+  SUBTASK
+}
+
+enum Priority {
+  HIGHEST
+  HIGH
+  MEDIUM
+  LOW
+  LOWEST
+}
+
+enum StatusCategory {
+  TODO
+  DOING
+  DONE
+}
+
+enum SprintState {
+  PLANNED
+  ACTIVE
+  COMPLETED
+}
+
+model User {
+  id            String            @id @default(cuid())
+  email         String            @unique
+  name          String
+  passwordHash  String
+  avatarColor   String            @default("#7A3B5E")
+  jobTitle      String?
+  prefs         Json              @default("{}")
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  sessions      Session[]
+  resets        PasswordReset[]
+  memberships   WorkspaceMember[]
+  projectRoles  ProjectMember[]
+  favorites     ProjectFavorite[]
+  ledProjects   Project[]         @relation("lead")
+  assigned      Issue[]           @relation("assignee")
+  reported      Issue[]           @relation("reporter")
+  comments      Comment[]
+  attachments   Attachment[]
+  activities    ActivityLog[]
+  notifications Notification[]
+}
+
+model Session {
+  id          String    @id @default(cuid())
+  tokenHash   String    @unique
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  userAgent   String?
+  createdAt   DateTime  @default(now())
+  expiresAt   DateTime
+
+  @@index([userId])
+}
+
+model PasswordReset {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+}
+
+model Workspace {
+  id        String            @id @default(cuid())
+  name      String
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  members   WorkspaceMember[]
+  invites   Invite[]
+  projects  Project[]
+  labels    Label[]
+  sessions  Session[]
+}
+
+model WorkspaceMember {
+  workspaceId String
+  userId      String
+  role        Role      @default(MEMBER)
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([workspaceId, userId])
+  @@index([userId])
+}
+
+model Invite {
+  id          String    @id @default(cuid())
+  tokenHash   String    @unique
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  email       String
+  role        Role
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+model Project {
+  id           String            @id @default(cuid())
+  workspaceId  String
+  workspace    Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  key          String
+  name         String
+  description  String            @default("")
+  icon         String            @default("layers")
+  color        String            @default("#7A3B5E")
+  type         ProjectType       @default(SCRUM)
+  methodology  String            @default("")
+  leadId       String?
+  lead         User?             @relation("lead", fields: [leadId], references: [id], onDelete: SetNull)
+  issueCounter Int               @default(0)
+  archivedAt   DateTime?
+  deletedAt    DateTime?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  members      ProjectMember[]
+  favorites    ProjectFavorite[]
+  workflow     Workflow?
+  statuses     IssueStatus[]
+  issues       Issue[]
+  sprints      Sprint[]
+  components   Component[]
+  versions     ProjectVersion[]
+  activities   ActivityLog[]
+  automations  Automation[]
+
+  @@unique([workspaceId, key])
+}
+
+model ProjectMember {
+  projectId String
+  userId    String
+  role      Role    @default(MEMBER)
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, userId])
+  @@index([userId])
+}
+
+model ProjectFavorite {
+  projectId String
+  userId    String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, userId])
+}
+
+/// Quando restricted = true, só as transições listadas são aceitas.
+model Workflow {
+  id          String               @id @default(cuid())
+  projectId   String               @unique
+  project     Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  restricted  Boolean              @default(false)
+  transitions WorkflowTransition[]
+}
+
+model WorkflowTransition {
+  workflowId String
+  fromId     String
+  toId       String
+  workflow   Workflow    @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  from       IssueStatus @relation("from", fields: [fromId], references: [id], onDelete: Cascade)
+  to         IssueStatus @relation("to", fields: [toId], references: [id], onDelete: Cascade)
+
+  @@id([workflowId, fromId, toId])
+}
+
+model IssueStatus {
+  id        String               @id @default(cuid())
+  projectId String
+  project   Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name      String
+  category  StatusCategory
+  position  Int
+  wipLimit  Int?
+  issues    Issue[]
+  outgoing  WorkflowTransition[] @relation("from")
+  incoming  WorkflowTransition[] @relation("to")
+
+  @@unique([projectId, name])
+}
+
+model Sprint {
+  id              String        @id @default(cuid())
+  projectId       String
+  project         Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name            String
+  goal            String        @default("")
+  state           SprintState   @default(PLANNED)
+  startDate       DateTime?
+  endDate         DateTime?
+  startedAt       DateTime?
+  completedAt     DateTime?
+  committedPoints Float?
+  completedPoints Float?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  issues          Issue[]
+  history         SprintIssue[]
+
+  @@index([projectId, state])
+}
+
+/// Entradas e saídas de tarefas em cada sprint; base do burndown e do relatório de sprint.
+model SprintIssue {
+  id        String    @id @default(cuid())
+  sprintId  String
+  issueId   String
+  addedAt   DateTime  @default(now())
+  removedAt DateTime?
+  sprint    Sprint    @relation(fields: [sprintId], references: [id], onDelete: Cascade)
+  issue     Issue     @relation(fields: [issueId], references: [id], onDelete: Cascade)
+
+  @@index([sprintId])
+  @@index([issueId])
+}
+
+/// Epic é uma issue com type = EPIC; epicId aponta para ela.
+model Issue {
+  id          String            @id @default(cuid())
+  projectId   String
+  project     Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  number      Int
+  type        IssueType         @default(TASK)
+  title       String
+  description String            @default("")
+  statusId    String
+  status      IssueStatus       @relation(fields: [statusId], references: [id], onDelete: Restrict)
+  priority    Priority          @default(MEDIUM)
+  assigneeId  String?
+  assignee    User?             @relation("assignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  reporterId  String?
+  reporter    User?             @relation("reporter", fields: [reporterId], references: [id], onDelete: SetNull)
+  epicId      String?
+  epic        Issue?            @relation("epic", fields: [epicId], references: [id], onDelete: SetNull)
+  epicIssues  Issue[]           @relation("epic")
+  parentId    String?
+  parent      Issue?            @relation("parent", fields: [parentId], references: [id], onDelete: Cascade)
+  subtasks    Issue[]           @relation("parent")
+  sprintId    String?
+  sprint      Sprint?           @relation(fields: [sprintId], references: [id], onDelete: SetNull)
+  versionId   String?
+  version     ProjectVersion?   @relation(fields: [versionId], references: [id], onDelete: SetNull)
+  storyPoints Float?
+  startDate   DateTime?
+  dueDate     DateTime?
+  rank        Float
+  resolvedAt  DateTime?
+  deletedAt   DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  labels      IssueLabel[]
+  components  IssueComponent[]
+  comments    Comment[]
+  attachments Attachment[]
+  blocks      IssueDependency[] @relation("blocker")
+  blockedBy   IssueDependency[] @relation("blocked")
+  activities  ActivityLog[]
+  sprintLog   SprintIssue[]
+
+  @@unique([projectId, number])
+  @@index([projectId, deletedAt, rank])
+  @@index([sprintId])
+  @@index([epicId])
+  @@index([parentId])
+  @@index([assigneeId, deletedAt])
+  @@index([dueDate])
+}
+
+model IssueDependency {
+  blockerId String
+  blockedId String
+  blocker   Issue  @relation("blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked   Issue  @relation("blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
+}
+
+model Label {
+  id          String       @id @default(cuid())
+  workspaceId String
+  name        String
+  workspace   Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  issues      IssueLabel[]
+
+  @@unique([workspaceId, name])
+}
+
+model IssueLabel {
+  issueId String
+  labelId String
+  issue   Issue  @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  label   Label  @relation(fields: [labelId], references: [id], onDelete: Cascade)
+
+  @@id([issueId, labelId])
+  @@index([labelId])
+}
+
+model Component {
+  id          String           @id @default(cuid())
+  projectId   String
+  name        String
+  description String           @default("")
+  project     Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  issues      IssueComponent[]
+
+  @@unique([projectId, name])
+}
+
+model IssueComponent {
+  issueId     String
+  componentId String
+  issue       Issue     @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  component   Component @relation(fields: [componentId], references: [id], onDelete: Cascade)
+
+  @@id([issueId, componentId])
+  @@index([componentId])
+}
+
+model ProjectVersion {
+  id          String    @id @default(cuid())
+  projectId   String
+  name        String
+  description String    @default("")
+  releaseDate DateTime?
+  releasedAt  DateTime?
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  issues      Issue[]
+
+  @@unique([projectId, name])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  issueId   String
+  authorId  String
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  issue     Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([issueId, createdAt])
+}
+
+model Attachment {
+  id         String   @id @default(cuid())
+  issueId    String
+  uploaderId String
+  fileName   String
+  mimeType   String
+  size       Int
+  storageKey String   @unique
+  createdAt  DateTime @default(now())
+  issue      Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  uploader   User     @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+
+  @@index([issueId])
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  projectId String
+  issueId   String?
+  actorId   String?
+  action    String
+  field     String?
+  fromValue String?
+  toValue   String?
+  fromId    String?
+  toId      String?
+  createdAt DateTime @default(now())
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  issue     Issue?   @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([projectId, createdAt])
+  @@index([issueId, createdAt])
+}
+
+model Notification {
+  id         String    @id @default(cuid())
+  userId     String
+  projectId  String?
+  issueId    String?
+  type       String
+  title      String
+  link       String
+  dedupeKey  String?   @unique
+  readAt     DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+}
+
+model Automation {
+  id         String                @id @default(cuid())
+  projectId  String
+  name       String
+  trigger    String
+  conditions Json                  @default("[]")
+  actions    Json                  @default("[]")
+  enabled    Boolean               @default(true)
+  createdAt  DateTime              @default(now())
+  updatedAt  DateTime              @updatedAt
+  project    Project               @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  executions AutomationExecution[]
+}
+
+model AutomationExecution {
+  id           String     @id @default(cuid())
+  automationId String
+  issueKey     String?
+  success      Boolean
+  message      String
+  createdAt    DateTime   @default(now())
+  automation   Automation @relation(fields: [automationId], references: [id], onDelete: Cascade)
+
+  @@index([automationId, createdAt])
+}
