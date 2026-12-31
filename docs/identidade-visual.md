@@ -1,9 +1,6 @@
 # Identidade visual
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="marca/logotipo-escuro.svg">
-  <img src="marca/logotipo-claro.svg" alt="Eixo" width="260">
-</picture>
+<img src="marca/logotipo.svg" alt="Eixo" width="300">
 
 O nome vem da linha que dá direção ao trabalho. A marca e a interface usam só três formas, sempre com pontas redondas: **linha, arco e ponto**.
 
@@ -34,6 +31,7 @@ O nome vem da linha que dá direção ao trabalho. A marca e a interface usam s�
 
 | Arquivo | Uso |
 |---|---|
+| [`marca/logotipo.svg`](marca/logotipo.svg) | Nome com fundo próprio, para onde o fundo não é conhecido |
 | [`marca/logotipo-claro.svg`](marca/logotipo-claro.svg) | Nome, sobre fundo claro |
 | [`marca/logotipo-escuro.svg`](marca/logotipo-escuro.svg) | Nome, sobre fundo escuro |
 | [`marca/simbolo-claro.svg`](marca/simbolo-claro.svg) | Símbolo, sobre fundo claro |
