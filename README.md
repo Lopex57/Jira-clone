@@ -1,9 +1,6 @@
 # Eixo
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/marca/logotipo-escuro.svg">
-  <img src="docs/marca/logotipo-claro.svg" alt="" width="200">
-</picture>
+<img src="docs/marca/logotipo.svg" alt="Eixo" width="300">
 
 Sistema de gestão de projetos para equipes: quadro, backlog, sprints, cronograma, calendário, relatórios, automações e atualização em tempo real.
 
