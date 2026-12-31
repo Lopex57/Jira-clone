@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="105.5" viewBox="-8 -49.5 388.2 157.5" fill="none" stroke="#eaf3f3" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Eixo">
+  <path d="M0 50H100A50 50 0 1 0 88.3 82.14M139 0V100M171 0A58 58 0 0 1 171 100"/>
+  <circle cx="139" cy="-39" r="9.5" fill="#eaf3f3" stroke="none"/>
+  <path d="M247.2 0A58 58 0 0 0 247.2 100" stroke="#5cebdd"/>
+  <circle cx="322.2" cy="50" r="50"/>
+</svg>
