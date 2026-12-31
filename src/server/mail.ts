@@ -1,16 +1,19 @@
 import nodemailer, { type Transporter } from "nodemailer";
 
-const { SMTP_URL, GMAIL_USER, GMAIL_APP_PASSWORD, MAIL_FROM } = process.env;
+const { SMTP_URL, GMAIL_USER, GMAIL_APP_PASSWORD, RESEND_API_KEY, MAIL_FROM } = process.env;
 const timeouts = { connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 12_000 };
 
-/** Gmail com senha de app ou qualquer servidor SMTP. Sem nenhum dos dois, não há envio. */
+/** Qualquer servidor SMTP, Resend ou Gmail com senha de app. Sem nenhum deles, não há envio. */
 const transport: Transporter | null = SMTP_URL
   ? nodemailer.createTransport({ url: SMTP_URL, ...timeouts })
-  : GMAIL_USER && GMAIL_APP_PASSWORD
-    ? // O Google mostra a senha de app em blocos separados por espaço.
-      nodemailer.createTransport({ service: "gmail", auth: { user: GMAIL_USER.trim(), pass: GMAIL_APP_PASSWORD.replace(/\s/g, "") }, ...timeouts })
-    : null;
-const from = MAIL_FROM || (GMAIL_USER ? `Trama <${GMAIL_USER.trim()}>` : "Trama <nao-responda@exemplo.com>");
+  : RESEND_API_KEY
+    ? nodemailer.createTransport({ host: "smtp.resend.com", port: 465, secure: true, auth: { user: "resend", pass: RESEND_API_KEY.trim() }, ...timeouts })
+    : GMAIL_USER && GMAIL_APP_PASSWORD
+      ? // O Google mostra a senha de app em blocos separados por espaço.
+        nodemailer.createTransport({ service: "gmail", auth: { user: GMAIL_USER.trim(), pass: GMAIL_APP_PASSWORD.replace(/\s/g, "") }, ...timeouts })
+      : null;
+// Sem domínio próprio, o Resend só aceita este remetente e só entrega ao dono da conta Resend.
+const from = MAIL_FROM || (RESEND_API_KEY ? "Trama <onboarding@resend.dev>" : GMAIL_USER ? `Trama <${GMAIL_USER.trim()}>` : "Trama <nao-responda@exemplo.com>");
 
 const report = (error: unknown) => (console.error("Falha no envio de e-mail:", (error as Error).message), false);
 
