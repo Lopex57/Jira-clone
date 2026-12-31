@@ -3,17 +3,17 @@ import clsx from "clsx";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { useIssueFilter } from "@/components/issue/filters";
-import { Empty, Skeleton } from "@/components/ui/kit";
+import { Empty, Segments, Skeleton } from "@/components/ui/kit";
 import { TypeIcon } from "@/components/ui/marks";
 import { useIssues, useMoveIssue } from "@/hooks/queries";
 import { useIssueParam } from "@/hooks/use-issue-param";
 import { addDays, diffDays, formatDay, localDay } from "@/lib/dates";
-import { CATEGORY_COLOR } from "@/lib/labels";
 import { can } from "@/lib/permissions";
 import type { IssueCard, ProjectDetail } from "@/lib/types";
 
 const ZOOM = { semanas: 26, meses: 9, trimestres: 3.6 } as const;
-const ROW = 38;
+const ROW = 44;
+const MID = ROW / 2;
 type Drag = { id: string; mode: "move" | "start" | "end"; x: number; days: number; start: string; end: string };
 
 export function Timeline({ project }: { project: ProjectDetail }) {
@@ -97,55 +97,55 @@ export function Timeline({ project }: { project: ProjectDetail }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">{filter.bar}
-        <div role="group" aria-label="Escala" className="flex overflow-hidden rounded-md border sm:ml-auto">{(Object.keys(ZOOM) as (keyof typeof ZOOM)[]).map((z) => <button key={z} type="button" aria-pressed={zoom === z} onClick={() => setZoom(z)} className={clsx("h-8 px-3 first-letter:uppercase", zoom === z ? "bg-ion text-on-ion" : "hover:bg-tint")}>{z[0].toUpperCase() + z.slice(1)}</button>)}</div>
+        <Segments label="Escala" className="sm:ml-auto" value={zoom} onChange={setZoom} options={[["semanas", "Semanas"], ["meses", "Meses"], ["trimestres", "Trimestres"]]} />
       </div>
       {!rows.length ? <Empty title="Nada no cronograma" text="Crie uma epic ou defina início e vencimento em uma tarefa." /> : (
-        <div ref={scroller} className="relative max-h-[72vh] overflow-auto rounded-lg border">
+        <div className="panel p-2"><div ref={scroller} className="relative max-h-[72vh] overflow-auto rounded-lg bg-card">
           <div style={{ width: `calc(var(--names) + ${total}px)` }} className="relative [--names:150px] sm:[--names:290px]">
-            <div className="sticky top-0 z-20 flex h-11 border-b bg-ground"><div className="sticky left-0 z-10 flex w-(--names) shrink-0 items-center border-r bg-ground px-3 font-medium">Item</div><div className="relative flex-1">{months.map((m) => <span key={m.left} className="absolute top-1 border-l pl-1.5 text-[13px] font-medium whitespace-nowrap" style={{ left: m.left, height: 40 }}>{m.label}</span>)}{weeks.map((w) => <span key={w} className="absolute bottom-0.5 pl-1.5 text-[11px] text-soft" style={{ left: diffDays(min, w) * px }}>{w.slice(8)}</span>)}</div></div>
+            <div className="sticky top-0 z-20 flex h-12 bg-card"><div className="sticky left-0 z-10 flex w-(--names) shrink-0 items-center bg-card px-4 font-medium text-soft">Item</div><div className="relative flex-1">{months.map((m) => <span key={m.left} className="absolute top-1.5 pl-2 text-[13px] font-semibold whitespace-nowrap" style={{ left: m.left }}>{m.label}</span>)}{weeks.map((w) => <span key={w} className="absolute bottom-0.5 pl-2 text-[12px] text-soft" style={{ left: diffDays(min, w) * px }}>{w.slice(8)}</span>)}</div></div>
             {rows.map(({ issue, children, depth }, n) => {
               const s = spans[n];
-              const doneShare = children.length ? children.filter((c) => category.get(c.statusId) === "DONE").length / children.length : category.get(issue.statusId) === "DONE" ? 1 : 0;
-              const color = issue.type === "EPIC" ? "#A65A1F" : CATEGORY_COLOR[category.get(issue.statusId)!];
+              const shape = category.get(issue.statusId)!;
+              const doneShare = children.length ? children.filter((c) => category.get(c.statusId) === "DONE").length / children.length : { DONE: 1, DOING: 0.5, TODO: 0 }[shape];
               return (
                 <div key={issue.id} className="flex" style={{ height: ROW }}>
-                  <div className="sticky left-0 z-10 flex w-(--names) shrink-0 items-center gap-1.5 border-r border-b bg-card px-2" style={{ paddingLeft: 8 + depth * 22 }}>
+                  <div className="sticky left-0 z-10 flex w-(--names) shrink-0 items-center gap-2 bg-card pr-3" style={{ paddingLeft: 12 + depth * 26 }}>
                     {issue.type === "EPIC" && <button type="button" aria-expanded={!closed.includes(issue.id)} aria-label={`${closed.includes(issue.id) ? "Expandir" : "Recolher"} ${issue.title}`} onClick={() => setClosed((c) => (c.includes(issue.id) ? c.filter((x) => x !== issue.id) : [...c, issue.id]))}>{closed.includes(issue.id) ? <ChevronRight size={15} /> : <ChevronDown size={15} />}</button>}
-                    <TypeIcon type={issue.type} size={15} /><button type="button" className="truncate text-left hover:underline" title={issue.title} onClick={() => open(issue.key)}>{issue.title}</button>
+                    <TypeIcon type={issue.type} size={15} /><button type="button" className={clsx("truncate text-left hover:underline", issue.type === "EPIC" && "font-semibold")} title={issue.title} onClick={() => open(issue.key)}>{issue.title}</button>
                   </div>
-                  <div className="relative flex-1 border-b">
+                  <div className="relative flex-1 border-t">
                     {s ? (
                       <div role="button" tabIndex={0} data-bar={issue.key} title={`${issue.title}: ${formatDay(s.start)} a ${formatDay(s.end)}${children.length ? `, ${Math.round(doneShare * 100)}% concluída` : ""}`} aria-label={`${issue.key}, ${formatDay(s.start)} a ${formatDay(s.end)}`}
-                        className={clsx("group absolute top-2 h-[22px] overflow-hidden rounded-sm border select-none", editable && "cursor-grab touch-none active:cursor-grabbing", !issue.startDate && !issue.dueDate && "border-dashed")} style={{ left: s.left, width: s.width, borderColor: color, background: `${color}26` }}
+                        className={clsx("group absolute top-2.5 h-6 overflow-hidden rounded-full border-2 select-none", shape === "TODO" && !doneShare ? "border-dotted border-edge bg-card" : "border-ion bg-tint", editable && "cursor-grab touch-none active:cursor-grabbing")} style={{ left: s.left, width: s.width }}
                         onPointerDown={(e) => begin(e, issue, "move", s)} onPointerMove={during} onPointerUp={() => finish(issue, s)} onClick={() => !moved.current && open(issue.key)} onKeyDown={(e) => {
                           if (e.key === "Enter") return open(issue.key);
                           const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
                           if (step && editable) e.preventDefault(), move.mutate({ issue, patch: { startDate: addDays(s.start, step), dueDate: addDays(s.end, step) } });
                         }}>
-                        <span className="pointer-events-none absolute inset-y-0 left-0" style={{ width: `${doneShare * 100}%`, background: color, opacity: 0.75 }} />
-                        {drag?.id === issue.id && <span className="pointer-events-none relative px-1.5 text-[11px] whitespace-nowrap">{formatDay(s.start)} a {formatDay(s.end)}</span>}
-                        {editable && (["start", "end"] as const).map((side) => <span key={side} data-handle={side} className={clsx("absolute inset-y-0 w-1.5 cursor-ew-resize opacity-0 group-hover:opacity-100", side === "start" ? "left-0" : "right-0")} style={{ background: color }} onPointerDown={(e) => begin(e, issue, side, s)} onPointerMove={during} onPointerUp={(e) => { e.stopPropagation(); finish(issue, s); }} />)}
+                        <span className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-ion" style={{ width: `${doneShare * 100}%` }} />
+                        {drag?.id === issue.id && <span className="pointer-events-none relative block w-fit rounded-full bg-card px-2.5 text-[13px] leading-5 whitespace-nowrap">{formatDay(s.start)} a {formatDay(s.end)}</span>}
+                        {editable && (["start", "end"] as const).map((side) => <span key={side} data-handle={side} className={clsx("absolute inset-y-0 w-2 cursor-ew-resize bg-ink opacity-0 group-hover:opacity-100", side === "start" ? "left-0" : "right-0")} onPointerDown={(e) => begin(e, issue, side, s)} onPointerMove={during} onPointerUp={(e) => { e.stopPropagation(); finish(issue, s); }} />)}
                       </div>
-                    ) : editable && <button type="button" className="absolute top-1.5 rounded-sm border border-dashed px-2 py-0.5 text-[13px] text-soft hover:bg-tint" style={{ left: diffDays(min, today) * px + 6 }} onClick={() => move.mutate({ issue, patch: { startDate: today, dueDate: addDays(today, 13) } })}>Definir datas</button>}
+                    ) : editable && <button type="button" className="absolute top-2 h-7 rounded-full border-2 border-dotted border-edge px-3 text-[13px] text-soft hover:bg-tint" style={{ left: diffDays(min, today) * px + 6 }} onClick={() => move.mutate({ issue, patch: { startDate: today, dueDate: addDays(today, 13) } })}>Definir datas</button>}
                   </div>
                 </div>
               );
             })}
-            <svg aria-hidden className="pointer-events-none absolute z-[5] top-11 left-(--names)" width={total} height={rows.length * ROW}>
-              <line x1={(diffDays(min, today) + 0.5) * px} x2={(diffDays(min, today) + 0.5) * px} y1="0" y2="100%" stroke="#7A3B5E" strokeWidth="1.5" />
+            <svg aria-hidden className="pointer-events-none absolute z-[5] top-12 left-(--names)" width={total} height={rows.length * ROW}>
+              <line x1={(diffDays(min, today) + 0.5) * px} x2={(diffDays(min, today) + 0.5) * px} y1="0" y2="100%" stroke="var(--ion)" strokeWidth="2" strokeLinecap="round" />
               {rows.flatMap(({ issue }, to) => issue.blockedByIds.map((id) => {
                 const from = index.get(id);
                 const [a, b] = [from === undefined ? null : spans[from], spans[to]];
                 if (from === undefined || !a || !b) return null;
-                const [x1, y1, x2, y2] = [a.left + a.width, from * ROW + 19, b.left, to * ROW + 19];
+                const [x1, y1, x2, y2] = [a.left + a.width, from * ROW + MID, b.left, to * ROW + MID];
                 const late = a.end >= b.start;
-                return <g key={`${id}-${issue.id}`} stroke={late ? "#B23A2E" : "#5F566A"} fill="none" strokeWidth="1.5"><path d={x2 > x1 + 16 ? `M${x1} ${y1}H${x1 + 8}V${y2}H${x2 - 4}` : `M${x1} ${y1}h8V${(y1 + y2) / 2}H${x2 - 10}V${y2}h6`} /><path d={`M${x2 - 5} ${y2 - 4}l5 4l-5 4z`} fill={late ? "#B23A2E" : "#5F566A"} stroke="none" /></g>;
+                return <g key={`${id}-${issue.id}`} stroke={late ? "var(--alert)" : "var(--edge)"} fill="none" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"><path d={x2 > x1 + 16 ? `M${x1} ${y1}H${x1 + 8}V${y2}H${x2 - 4}` : `M${x1} ${y1}h8V${(y1 + y2) / 2}H${x2 - 10}V${y2}h6`} /><path d={`M${x2 - 5} ${y2 - 4}l5 4l-5 4z`} fill={late ? "var(--alert)" : "var(--edge)"} stroke="none" /></g>;
               }))}
             </svg>
           </div>
-        </div>
+        </div></div>
       )}
-      <p className="text-soft">Arraste a barra para mudar o período ou as pontas para mudar uma data. A linha vermelha marca uma dependência com datas sobrepostas.</p>
+      <p className="text-soft">Arraste a barra para mudar o período ou as pontas para mudar uma data. A linha laranja marca uma dependência com datas sobrepostas.</p>
     </div>
   );
 }

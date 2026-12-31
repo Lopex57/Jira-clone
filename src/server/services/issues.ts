@@ -1,7 +1,7 @@
 import sanitizeHtml from "sanitize-html";
 import { z } from "zod";
 import { fromDay, toDay } from "@/lib/dates";
-import { ISSUE_TYPES, PRIORITIES, PRIORITY_LABEL, TYPE_LABEL } from "@/lib/labels";
+import { ISSUE_TYPES, PRIORITIES, PRIORITY_LABEL, shapesOf, TYPE_LABEL } from "@/lib/labels";
 import type { Actor } from "../auth";
 import { issueAccess, projectAccess, projectPeople } from "../access";
 import { db, Prisma, type Tx } from "../db";
@@ -399,3 +399,10 @@ export async function issueDetail(actor: Actor, ref: string) {
   };
 }
 export type IssueDetail = Awaited<ReturnType<typeof issueDetail>>;
+
+/** Forma com que cada situação aparece na tela, por identificador, para telas que juntam vários projetos. */
+export async function statusShapes(projectIds: string[]) {
+  const ids = [...new Set(projectIds)];
+  const all = await db.issueStatus.findMany({ where: { projectId: { in: ids } }, orderBy: { position: "asc" } });
+  return new Map(ids.flatMap((id) => [...shapesOf(all.filter((s) => s.projectId === id))]));
+}

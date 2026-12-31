@@ -35,3 +35,11 @@ export const ACTIONS = {
   LOG_EVENT: "Registrar no histórico",
 } as const;
 export type ActionName = keyof typeof ACTIONS;
+
+/** Forma da situação. REVIEW é a última de duas ou mais colunas em andamento: falta só a confirmação. */
+export type Shape = CategoryName | "REVIEW";
+type StatusLike = { id: string; category: CategoryName };
+export function shapesOf(statuses: StatusLike[]) {
+  const doing = statuses.filter((s) => s.category === "DOING");
+  return new Map<string, Shape>(statuses.map((s) => [s.id, doing.length > 1 && s === doing.at(-1) ? "REVIEW" : s.category]));
+}

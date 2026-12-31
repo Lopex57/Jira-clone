@@ -1,6 +1,7 @@
 import { Bookmark, Bug, Compass, Cpu, CornerDownRight, FlaskConical, Globe, Layers, Leaf, Megaphone, Milestone, Rocket, ScrollText, ShoppingBag, SquareCheck, type LucideIcon } from "lucide-react";
 import clsx from "clsx";
-import { CATEGORY_LABEL, PRIORITIES, PRIORITY_LABEL, TYPE_LABEL, type CategoryName, type IssueTypeName, type PriorityName } from "@/lib/labels";
+import { CATEGORY_LABEL, PRIORITIES, PRIORITY_LABEL, TYPE_LABEL, type CategoryName, type IssueTypeName, type PriorityName, type Shape } from "@/lib/labels";
+export { shapesOf } from "@/lib/labels";
 
 const TYPE_ICON: Record<IssueTypeName, [LucideIcon, string]> = { EPIC: [Milestone, "var(--ion)"], STORY: [ScrollText, "var(--ion)"], TASK: [SquareCheck, "var(--soft)"], BUG: [Bug, "var(--alert)"], SUBTASK: [CornerDownRight, "var(--soft)"] };
 export function TypeIcon({ type, size = 16 }: { type: IssueTypeName; size?: number }) {
@@ -18,14 +19,6 @@ export function PriorityIcon({ priority }: { priority: PriorityName }) {
       {[1, 2, 3, 4, 5].map((n) => <rect key={n} x={(n - 1) * 3} y={12 - n * 2.2} width="2.2" height={2 + n * 2.2} rx="1.1" fill={n <= level ? PRIORITY_COLOR[priority] : "var(--line)"} />)}
     </svg>
   );
-}
-
-/** Forma da situação. REVIEW é a última de duas ou mais colunas em andamento: falta só a confirmação. */
-export type Shape = CategoryName | "REVIEW";
-type StatusLike = { id: string; category: CategoryName };
-export function shapesOf(statuses: StatusLike[]) {
-  const doing = statuses.filter((s) => s.category === "DOING");
-  return new Map<string, Shape>(statuses.map((s) => [s.id, doing.length > 1 && s === doing.at(-1) ? "REVIEW" : s.category]));
 }
 
 /** Pontos: a fazer. Parte cheia: em andamento. Linha inteira com nó aberto: em revisão. Nó cheio: concluído. */
