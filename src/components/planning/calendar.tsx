@@ -66,7 +66,7 @@ function Day({ day, tall, dim, editable, issues, project, done, onOpen }: { day:
     <div ref={setNodeRef} data-day={day} className={clsx("group min-w-0 space-y-1 border-r border-b p-1 nth-[7n]:border-r-0", tall ? "min-h-[55vh]" : "min-h-28", dim && "bg-ground", isOver && "bg-tint!")}>
       <div className="flex h-6 items-center justify-between"><span className={clsx("grid size-6 place-items-center rounded-full text-[13px]", today ? "bg-ion font-semibold text-on-ion" : dim && "text-soft")}>{Number(day.slice(8))}</span>{editable && <button type="button" aria-label={`Criar tarefa para ${formatDay(day)}`} className="grid size-6 place-items-center rounded-sm opacity-0 group-hover:opacity-100 hover:bg-tint focus:opacity-100" onClick={() => set({ createIssue: { projectKey: project.key, dueDate: day } })}><Plus size={14} /></button>}</div>
       {issues.slice(0, limit).map((i) => <Chip key={i.id} issue={i} project={project} done={done.has(i.statusId)} editable={editable} onOpen={onOpen} />)}
-      {issues.length > limit && <button type="button" className="px-1 text-xs text-ion hover:underline" onClick={() => setAll(true)}>Mais {issues.length - limit}</button>}
+      {issues.length > limit && <button type="button" className="px-1 text-[13px] text-ion hover:underline" onClick={() => setAll(true)}>Mais {issues.length - limit}</button>}
     </div>
   );
 }
@@ -76,7 +76,7 @@ function Chip({ issue, project, done, editable, onOpen }: { issue: IssueCard; pr
   const late = !done && issue.dueDate! < localDay();
   return (
     <button type="button" ref={setNodeRef} {...attributes} {...listeners} data-card={issue.key} title={`${issue.key} ${issue.title}`} onClick={() => onOpen(issue.key)} style={transform ? { transform: `translate(${transform.x}px, ${transform.y}px)` } : undefined}
-      className={clsx("flex w-full items-center gap-1 rounded-sm border bg-card px-1 py-0.5 text-left text-xs hover:border-edge", late && "border-alert/50 bg-ember", isDragging && "relative z-30 shadow-lg")}>
+      className={clsx("flex w-full items-center gap-1 rounded-sm border bg-card px-1 py-0.5 text-left text-[13px] hover:border-edge", late && "border-alert/50 bg-ember", isDragging && "relative z-30 shadow-lg")}>
       <TypeIcon type={issue.type} size={13} /><span className={clsx("flex-1 truncate", done && "text-soft line-through")}>{issue.title}</span><Avatar person={project.people.find((p) => p.id === issue.assigneeId)} size={16} />
     </button>
   );

@@ -9,7 +9,7 @@ import { QuickCreate } from "@/components/board/board";
 import { DueBadge } from "@/components/board/card";
 import { useIssueFilter } from "@/components/issue/filters";
 import { Avatar, Button, Confirm, Skeleton } from "@/components/ui/kit";
-import { PriorityIcon, StatusChip, TypeIcon, Weave } from "@/components/ui/marks";
+import { PriorityIcon, shapesOf, StatusChip, TypeIcon, Weave } from "@/components/ui/marks";
 import { Menu } from "@/components/ui/menu";
 import { useAction, useIssues, useMoveIssue } from "@/hooks/queries";
 import { useIssueParam } from "@/hooks/use-issue-param";
@@ -54,7 +54,7 @@ export function Backlog({ project }: { project: ProjectDetail }) {
       {filter.bar}
       <DndContext id="backlog" {...dnd.context} accessibility={{ announcements }}>
         {sprints.map((s) => section(s.id, s))}{section("backlog")}
-        <DragOverlay>{active && <div className="rounded-md border bg-card px-3 py-2 shadow-xl"><span className="mr-2 text-soft">{active.key}</span>{active.title}</div>}</DragOverlay>
+        <DragOverlay>{active && <div className="rounded-lg bg-card px-4 py-3 shadow-xl ring-2 ring-ion"><span className="mr-2 text-soft">{active.key}</span>{active.title}</div>}</DragOverlay>
       </DndContext>
       {dialog?.kind === "complete" && <CompleteSprint project={project} sprint={dialog.sprint} onClose={() => setDialog(null)} />}
       {(dialog?.kind === "edit" || dialog?.kind === "start") && <SprintForm sprint={dialog.sprint} start={dialog.kind === "start"} onClose={() => setDialog(null)} />}
@@ -66,22 +66,22 @@ export function Backlog({ project }: { project: ProjectDetail }) {
 function Section({ id, title, sprint, issues, full, project, byId, editable, onOpen, actions, filtered }: { id: string; title: string; sprint?: Sprint; issues: IssueCard[]; full: IssueCard[]; project: ProjectDetail; byId: Map<string, IssueCard>; editable: boolean; onOpen: (k: string) => void; actions: React.ReactNode; filtered: boolean }) {
   const [closed, setClosed] = useState(false);
   const { setNodeRef, isOver } = useDroppable({ id: `list:${id}` });
-  const category = new Map(project.statuses.map((s) => [s.id, s.category]));
+  const shapes = shapesOf(project.statuses);
   const points = full.reduce((t, i) => t + (i.storyPoints ?? 0), 0);
   return (
-    <section ref={setNodeRef} data-list={title} className={clsx("rounded-lg bg-ground p-2", isOver && "ring-2 ring-ion/40")}>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-1 py-1">
-        <button type="button" aria-expanded={!closed} onClick={() => setClosed(!closed)} className="flex items-center gap-1"><span>{closed ? <ChevronRight size={16} /> : <ChevronDown size={16} />}</span><h2>{title}</h2></button>
+    <section ref={setNodeRef} data-list={title} className={clsx("rounded-2xl bg-ground p-2", isOver && "ring-2 ring-ion")}>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-1 pr-1 pl-2">
+        <button type="button" aria-expanded={!closed} onClick={() => setClosed(!closed)} className="flex h-10 items-center gap-1.5 rounded-full pr-3 hover:bg-tint"><span>{closed ? <ChevronRight size={16} /> : <ChevronDown size={16} />}</span><h2>{title}</h2></button>
         {sprint && <span className="text-soft">{sprint.startDate ? `${formatDay(sprint.startDate)} a ${formatDay(sprint.endDate)}` : "Sem datas"}{sprint.state === "ACTIVE" ? ", ativo" : ", planejado"}</span>}
         <span className="text-soft">{full.length} {full.length === 1 ? "tarefa" : "tarefas"}, {points} {points === 1 ? "ponto" : "pontos"}</span>
-        <div className="ml-auto flex gap-1.5">{actions}</div>
+        <div className="ml-auto flex gap-2">{actions}</div>
       </div>
-      {sprint?.goal && <p className="px-6 pb-1.5 text-soft">{sprint.goal}</p>}
-      {sprint && full.length > 0 && <div className="px-1 pb-2"><Weave threads={full.map((i) => category.get(i.statusId)!)} height={8} /></div>}
+      {sprint?.goal && <p className="px-8 pb-2 text-soft">{sprint.goal}</p>}
+      {sprint && full.length > 0 && <div className="px-3 pt-1 pb-3"><Weave threads={full.map((i) => shapes.get(i.statusId)!)} height={8} /></div>}
       {!closed && <>
-        <div className="overflow-hidden rounded-md border bg-card empty:border-dashed">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-1">
           <SortableContext items={issues.map((i) => i.id)} strategy={verticalListSortingStrategy}>{issues.map((i) => <Line key={i.id} issue={i} project={project} epic={byId.get(i.epicId ?? "")} editable={editable} onOpen={onOpen} />)}</SortableContext>
-          {!issues.length && <p className="p-4 text-center text-soft">{filtered && full.length ? "Nada com esses filtros." : sprint ? "Arraste tarefas do backlog para planejar este sprint." : "O backlog está vazio."}</p>}
+          {!issues.length && <p className="p-5 text-center text-soft">{filtered && full.length ? "Nada com esses filtros." : sprint ? "Arraste tarefas do backlog para planejar este sprint." : "O backlog está vazio."}</p>}
         </div>
         {editable && <div className="mt-1.5"><QuickCreate projectKey={project.key} extra={{ sprintId: sprint?.id ?? null }} label={`Criar em ${title}`} /></div>}
       </>}
@@ -93,15 +93,15 @@ function Line({ issue, project, epic, editable, onOpen }: { issue: IssueCard; pr
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: issue.id, disabled: !editable });
   const status = project.statuses.find((s) => s.id === issue.statusId)!;
   return (
-    <div ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }} data-card={issue.key} className={clsx("flex items-center gap-2 border-b bg-card px-2 py-1.5 last:border-0 hover:bg-tint", isDragging && "opacity-35")}>
+    <div ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }} data-card={issue.key} className={clsx("flex min-h-12 items-center gap-2.5 rounded-lg bg-card py-1.5 pr-3 pl-2 hover:ring-2 hover:ring-edge", isDragging && "opacity-35")}>
       {editable && <button type="button" ref={setActivatorNodeRef} {...attributes} {...listeners} aria-label={`Mover ${issue.key}`} className="cursor-grab touch-none text-edge hover:text-ink"><GripVertical size={16} /></button>}
       <TypeIcon type={issue.type} />
-      <button type="button" onClick={() => onOpen(issue.key)} className="flex min-w-0 flex-1 gap-2 text-left hover:underline"><span className={clsx("shrink-0 text-soft", status.category === "DONE" && "line-through")}>{issue.key}</span><span className="truncate">{issue.title}</span></button>
-      {epic && <span className="hidden max-w-40 truncate rounded-sm bg-tint px-1.5 py-0.5 text-xs font-medium text-ink lg:inline">{epic.title}</span>}
-      <span className="hidden sm:inline"><DueBadge issue={issue} done={status.category === "DONE"} /></span>
-      <span className="hidden sm:inline"><StatusChip {...status} /></span><PriorityIcon priority={issue.priority} />
-      <span title="Story points" className="w-8 rounded-full bg-ground text-center text-xs leading-5 font-semibold">{issue.storyPoints ?? "-"}</span>
-      <Avatar person={project.people.find((p) => p.id === issue.assigneeId)} size={24} />
+      <button type="button" onClick={() => onOpen(issue.key)} className="flex min-w-0 flex-1 flex-col text-left sm:flex-row sm:gap-1 hover:underline"><span className={clsx("w-16 shrink-0 text-soft max-sm:text-[13px]", status.category === "DONE" && "line-through")}>{issue.key}</span><span className="line-clamp-2 leading-snug font-medium sm:block sm:truncate">{issue.title}</span></button>
+      {epic && <span className="hidden max-w-44 truncate rounded-full bg-tint px-2.5 py-0.5 text-[13px] font-medium text-ink xl:inline">{epic.title}</span>}
+      <span className="hidden w-38 text-right sm:inline"><DueBadge issue={issue} done={status.category === "DONE"} /></span>
+      <span className="hidden w-32 md:inline"><StatusChip {...status} shape={shapesOf(project.statuses).get(status.id)} /></span><PriorityIcon priority={issue.priority} />
+      <span title="Story points" className="w-8 rounded-full bg-ground text-center text-[13px] leading-6 font-semibold">{issue.storyPoints ?? "-"}</span>
+      <Avatar person={project.people.find((p) => p.id === issue.assigneeId)} size={28} />
     </div>
   );
 }

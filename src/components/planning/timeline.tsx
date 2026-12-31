@@ -102,7 +102,7 @@ export function Timeline({ project }: { project: ProjectDetail }) {
       {!rows.length ? <Empty title="Nada no cronograma" text="Crie uma epic ou defina início e vencimento em uma tarefa." /> : (
         <div ref={scroller} className="relative max-h-[72vh] overflow-auto rounded-lg border">
           <div style={{ width: `calc(var(--names) + ${total}px)` }} className="relative [--names:150px] sm:[--names:290px]">
-            <div className="sticky top-0 z-20 flex h-11 border-b bg-ground"><div className="sticky left-0 z-10 flex w-(--names) shrink-0 items-center border-r bg-ground px-3 font-medium">Item</div><div className="relative flex-1">{months.map((m) => <span key={m.left} className="absolute top-1 border-l pl-1.5 text-xs font-medium whitespace-nowrap" style={{ left: m.left, height: 40 }}>{m.label}</span>)}{weeks.map((w) => <span key={w} className="absolute bottom-0.5 pl-1.5 text-[11px] text-soft" style={{ left: diffDays(min, w) * px }}>{w.slice(8)}</span>)}</div></div>
+            <div className="sticky top-0 z-20 flex h-11 border-b bg-ground"><div className="sticky left-0 z-10 flex w-(--names) shrink-0 items-center border-r bg-ground px-3 font-medium">Item</div><div className="relative flex-1">{months.map((m) => <span key={m.left} className="absolute top-1 border-l pl-1.5 text-[13px] font-medium whitespace-nowrap" style={{ left: m.left, height: 40 }}>{m.label}</span>)}{weeks.map((w) => <span key={w} className="absolute bottom-0.5 pl-1.5 text-[11px] text-soft" style={{ left: diffDays(min, w) * px }}>{w.slice(8)}</span>)}</div></div>
             {rows.map(({ issue, children, depth }, n) => {
               const s = spans[n];
               const doneShare = children.length ? children.filter((c) => category.get(c.statusId) === "DONE").length / children.length : category.get(issue.statusId) === "DONE" ? 1 : 0;
@@ -126,7 +126,7 @@ export function Timeline({ project }: { project: ProjectDetail }) {
                         {drag?.id === issue.id && <span className="pointer-events-none relative px-1.5 text-[11px] whitespace-nowrap">{formatDay(s.start)} a {formatDay(s.end)}</span>}
                         {editable && (["start", "end"] as const).map((side) => <span key={side} data-handle={side} className={clsx("absolute inset-y-0 w-1.5 cursor-ew-resize opacity-0 group-hover:opacity-100", side === "start" ? "left-0" : "right-0")} style={{ background: color }} onPointerDown={(e) => begin(e, issue, side, s)} onPointerMove={during} onPointerUp={(e) => { e.stopPropagation(); finish(issue, s); }} />)}
                       </div>
-                    ) : editable && <button type="button" className="absolute top-1.5 rounded-sm border border-dashed px-2 py-0.5 text-xs text-soft hover:bg-tint" style={{ left: diffDays(min, today) * px + 6 }} onClick={() => move.mutate({ issue, patch: { startDate: today, dueDate: addDays(today, 13) } })}>Definir datas</button>}
+                    ) : editable && <button type="button" className="absolute top-1.5 rounded-sm border border-dashed px-2 py-0.5 text-[13px] text-soft hover:bg-tint" style={{ left: diffDays(min, today) * px + 6 }} onClick={() => move.mutate({ issue, patch: { startDate: today, dueDate: addDays(today, 13) } })}>Definir datas</button>}
                   </div>
                 </div>
               );

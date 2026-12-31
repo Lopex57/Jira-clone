@@ -1,11 +1,10 @@
 "use client";
 import * as D from "@radix-ui/react-dialog";
-import clsx from "clsx";
 import { Download, Ellipsis, Link2, Paperclip, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { Avatar, Button, Confirm, Empty, IconButton, Skeleton } from "@/components/ui/kit";
-import { PriorityIcon, StatusChip, TypeIcon, Weave } from "@/components/ui/marks";
+import { Avatar, Button, Confirm, Empty, IconButton, Segments, Skeleton } from "@/components/ui/kit";
+import { PriorityIcon, shapesOf, StatusChip, StatusLine, TypeIcon, Weave } from "@/components/ui/marks";
 import { Menu } from "@/components/ui/menu";
 import { useAction, useIssue, useIssues, useMe, useProject } from "@/hooks/queries";
 import { useIssueParam } from "@/hooks/use-issue-param";
@@ -25,8 +24,8 @@ export function IssueModal() {
   return (
     <D.Root open={!!openKey} onOpenChange={(v) => !v && open(null)}>
       <D.Portal>
-        <D.Overlay className="fixed inset-0 z-40 bg-ink/45" />
-        <D.Content aria-describedby="" className="fixed inset-x-0 top-0 z-40 mx-auto outline-none flex h-dvh w-full max-w-6xl flex-col bg-card shadow-2xl sm:top-[4vh] sm:h-[92vh] sm:w-[calc(100vw-32px)] sm:rounded-lg">
+        <D.Overlay className="fixed inset-0 z-40 bg-[#06100f]/50" />
+        <D.Content aria-describedby="" className="fixed inset-x-0 top-0 z-40 mx-auto outline-none flex h-dvh w-full max-w-6xl flex-col overflow-hidden bg-sheet shadow-2xl sm:top-[4vh] sm:h-[92vh] sm:w-[calc(100vw-32px)] sm:rounded-3xl">
           {error ? <><D.Title className="sr-only">Tarefa indisponível</D.Title><Empty title="Tarefa indisponível" text={error.message} action={<Button onClick={() => open(null)}>Fechar</Button>} /></>
             : issue && project ? <Detail key={issue.id} issue={issue} project={project} />
             : <div className="space-y-4 p-6"><D.Title className="sr-only">Carregando tarefa</D.Title><Skeleton className="h-6 w-40" /><Skeleton className="h-9 w-2/3" /><Skeleton className="h-64" /></div>}
@@ -36,8 +35,8 @@ export function IssueModal() {
   );
 }
 
-const Row = ({ label, children }: { label: string; children: ReactNode }) => <label className="grid grid-cols-[104px_1fr] items-center gap-2"><span className="text-soft">{label}</span>{children}</label>;
-const inline = "field border-transparent! bg-transparent! hover:bg-tint! disabled:opacity-100";
+const Row = ({ label, children }: { label: string; children: ReactNode }) => <label className="grid min-h-11 grid-cols-[104px_1fr] items-center gap-2"><span className="text-soft">{label}</span>{children}</label>;
+const inline = "field pl-2.5! border-transparent! bg-transparent! hover:bg-card! disabled:opacity-100";
 
 function Detail({ issue, project }: { issue: IssueDetail; project: ProjectDetail }) {
   const { open } = useIssueParam();
@@ -57,7 +56,7 @@ function Detail({ issue, project }: { issue: IssueDetail; project: ProjectDetail
   const sprintOptions = project.sprints.filter((s) => s.state !== "COMPLETED" || s.id === issue.sprintId);
   return (
     <>
-      <header className="flex items-center gap-2 border-b px-4 py-2.5">
+      <header className="flex items-center gap-2 px-4 pt-3 pb-1 sm:pl-7">
         <nav aria-label="Localização" className="flex min-w-0 items-center gap-1.5 text-soft">
           <span className="hidden truncate sm:inline">{issue.projectName}</span><span className="hidden sm:inline">/</span>
           {issue.parent && <><button type="button" className="truncate hover:underline" onClick={() => open(issue.parent!.key)}>{issue.parent.key}</button><span>/</span></>}
@@ -70,24 +69,23 @@ function Detail({ issue, project }: { issue: IssueDetail; project: ProjectDetail
         </div>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto lg:grid lg:grid-cols-[1fr_360px] lg:overflow-hidden">
-        <div className="space-y-6 p-4 sm:p-6 lg:overflow-y-auto">
+        <div className="space-y-7 p-4 sm:px-7 sm:pt-2 sm:pb-7 lg:overflow-y-auto">
           <Title issue={issue} editable={editable} onSave={(title) => save.mutate({ title })} />
           <Description issue={issue} editable={editable} />
           <Children issue={issue} project={project} editable={editable} />
           <Dependencies issue={issue} editable={editable} />
           <Attachments issue={issue} editable={editable} meId={me?.id} canManage={can(issue.role, "project.edit")} />
           <section>
-            <div role="tablist" aria-label="Atividade" className="mb-4 flex gap-4 border-b">
-              {([["comentarios", `Comentários (${issue.commentList.length})`], ["historico", "Histórico"]] as const).map(([id, label]) => <button key={id} role="tab" type="button" aria-selected={tab === id} onClick={() => setTab(id)} className={clsx("-mb-px border-b-2 pb-2 font-medium", tab === id ? "border-ion text-ink" : "border-transparent text-soft")}>{label}</button>)}
-            </div>
+            <Segments tabs label="Atividade" className="mb-4" value={tab} onChange={setTab} options={[["comentarios", `Comentários (${issue.commentList.length})`], ["historico", "Histórico"]]} />
             {tab === "comentarios" ? <Comments issue={issue} people={project.people} canComment={can(issue.role, "comment.create") && !issue.archived} /> : <ActivityList items={issue.activity} />}
           </section>
         </div>
-        <aside aria-label="Detalhes" className="space-y-1.5 border-t p-4 lg:overflow-y-auto lg:border-t-0 lg:border-l lg:bg-ground">
-          <div className="mb-3 flex items-center gap-2">
-            <select aria-label="Status" disabled={!editable} value={issue.statusId} onChange={(e) => save.mutate({ statusId: e.target.value })} className={clsx("field w-auto font-semibold", { TODO: "bg-ground!", DOING: "bg-ember!", DONE: "bg-tint!" }[status.category])}>{allowed.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
-            {save.isPending && <span role="status" className="text-xs text-soft">Salvando</span>}
+        <aside aria-label="Detalhes" className="m-3 mt-1 rounded-2xl bg-ground p-4 lg:overflow-y-auto">
+          <div className="mb-2 flex items-center gap-2">
+            <select aria-label="Status" disabled={!editable} value={issue.statusId} onChange={(e) => save.mutate({ statusId: e.target.value })} className="field w-auto font-semibold">{allowed.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
+            {save.isPending && <span role="status" className="text-[13px] text-soft">Salvando</span>}
           </div>
+          <StatusLine shape={shapesOf(project.statuses).get(status.id)!} className="mx-1 mb-3" />
           <Row label="Responsável"><span className="flex items-center gap-1"><Avatar person={person(issue.assigneeId)} size={24} />{picker(issue.assigneeId, "assigneeId", project.people.map((p) => [p.id, p.name]), "Sem responsável")}</span></Row>
           <Row label="Criador"><span className="flex items-center gap-1.5 py-1"><Avatar person={person(issue.reporterId)} size={24} />{person(issue.reporterId)?.name ?? "Pessoa removida"}</span></Row>
           <Row label="Prioridade"><span className="flex items-center gap-1"><PriorityIcon priority={issue.priority} />{picker(issue.priority, "priority", PRIORITIES.map((p) => [p, PRIORITY_LABEL[p]]))}</span></Row>
@@ -98,9 +96,9 @@ function Detail({ issue, project }: { issue: IssueDetail; project: ProjectDetail
           <Row label="Início"><DateInput value={issue.startDate} disabled={!editable} onSave={(startDate) => save.mutate({ startDate })} /></Row>
           <Row label="Vencimento"><DateInput value={issue.dueDate} disabled={!editable} onSave={(dueDate) => save.mutate({ dueDate })} /></Row>
           <Row label="Versão">{picker(issue.versionId, "versionId", project.versions.map((v) => [v.id, v.name]), "Nenhuma")}</Row>
-          <div className="pt-2"><p className="mb-1 text-soft">Labels</p><LabelInput disabled={!editable} value={issue.labels} onChange={(labels) => save.mutate({ labels })} suggestions={project.labels} /></div>
-          <div className="pt-2"><p className="mb-1 text-soft">Componentes</p><CheckList disabled={!editable} options={project.components} value={issue.componentIds} onChange={(componentIds) => save.mutate({ componentIds })} empty="Nenhum componente no projeto." /></div>
-          <p className="border-t pt-3 mt-4! text-xs text-soft">Criada em {new Date(issue.createdAt).toLocaleString("pt-BR")}<br />Atualizada em {new Date(issue.updatedAt).toLocaleString("pt-BR")}</p>
+          <div className="pt-3"><p className="mb-1.5 text-soft">Labels</p><LabelInput disabled={!editable} value={issue.labels} onChange={(labels) => save.mutate({ labels })} suggestions={project.labels} /></div>
+          <div className="pt-3"><p className="mb-1.5 text-soft">Componentes</p><CheckList disabled={!editable} options={project.components} value={issue.componentIds} onChange={(componentIds) => save.mutate({ componentIds })} empty="Nenhum componente no projeto." /></div>
+          <p className="pt-5 text-[13px] text-soft">Criada em {new Date(issue.createdAt).toLocaleString("pt-BR")}<br />Atualizada em {new Date(issue.updatedAt).toLocaleString("pt-BR")}</p>
         </aside>
       </div>
       <Confirm open={confirming} title={`Excluir ${issue.key}`} text="A tarefa e suas subtarefas saem do projeto para todos." action="Excluir tarefa" loading={remove.isPending} onClose={() => setConfirming(false)} onConfirm={() => remove.mutate()} />
@@ -116,7 +114,7 @@ function Title({ issue, editable, onSave }: { issue: IssueDetail; editable: bool
     <div><D.Title className="sr-only">{issue.key} {issue.title}</D.Title>
       <textarea aria-label="Título" rows={1} readOnly={!editable} maxLength={255} value={text} onChange={(e) => setText(e.target.value.replace(/\n/g, " "))} onBlur={commit}
         onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(), e.currentTarget.blur(); if (e.key === "Escape") e.stopPropagation(), setText(issue.title); }}
-        className="-mx-2 field-sizing-content w-full resize-none rounded-md px-2 py-1 text-[22px] leading-tight font-semibold tracking-tight hover:bg-tint focus:bg-card" />
+        className="-mx-3 field-sizing-content w-[calc(100%+24px)] resize-none rounded-xl px-3 py-1.5 text-[28px] leading-tight font-light tracking-tight hover:bg-ground focus:bg-card" />
     </div>
   );
 }
@@ -145,8 +143,8 @@ function Children({ issue, project, editable }: { issue: IssueDetail; project: P
   return (
     <section>
       <h2 className="mb-2">{isEpic ? "Tarefas da epic" : "Subtarefas"}</h2>
-      {issue.children.length > 0 && <><Weave threads={issue.children.map((c) => status(c.statusId).category)} height={8} />
-        <ul className="mt-2 divide-y rounded-md border">{issue.children.map((c) => <li key={c.id} className="flex items-center gap-2 px-3 py-2"><TypeIcon type={c.type} /><button type="button" className="min-w-0 flex-1 truncate text-left hover:underline" onClick={() => open(c.key)}><span className="mr-2 text-soft">{c.key}</span>{c.title}</button><StatusChip {...status(c.statusId)} /><Avatar person={project.people.find((p) => p.id === c.assigneeId)} size={22} /></li>)}</ul></>}
+      {issue.children.length > 0 && <><Weave threads={issue.children.map((c) => shapesOf(project.statuses).get(c.statusId)!)} />
+        <ul className="rows mt-3">{issue.children.map((c) => <li key={c.id} className="flex items-center min-h-12 gap-2.5 px-3 py-1.5"><TypeIcon type={c.type} /><button type="button" className="min-w-0 flex-1 truncate text-left hover:underline" onClick={() => open(c.key)}><span className="mr-2 text-soft">{c.key}</span>{c.title}</button><span className="w-9 shrink-0 sm:w-30"><StatusChip {...status(c.statusId)} shape={shapesOf(project.statuses).get(c.statusId)} /></span><Avatar person={project.people.find((p) => p.id === c.assigneeId)} size={28} /></li>)}</ul></>}
       {editable && <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (title.trim()) add.mutate(title); }}><input className="field" aria-label={isEpic ? "Nova tarefa da epic" : "Nova subtarefa"} placeholder={isEpic ? "Adicionar tarefa à epic" : "Adicionar subtarefa"} value={title} onChange={(e) => setTitle(e.target.value)} /><Button type="submit" loading={add.isPending} disabled={!title.trim()}>Adicionar</Button></form>}
     </section>
   );
@@ -158,7 +156,7 @@ function Dependencies({ issue, editable }: { issue: IssueDetail; editable: boole
   const add = useAction((blocker: string) => api("POST", `/issues/${issue.id}/dependencies`, { blocker }), { onSuccess: () => setKey("") });
   const remove = useAction((d: { blocked: string; blocker: string }) => api("DELETE", `/issues/${d.blocked}/dependencies/${d.blocker}`));
   const list = (label: string, items: IssueDetail["blocks"], pair: (id: string) => { blocked: string; blocker: string }) => items.length > 0 && (
-    <div className="mb-2"><p className="mb-1 text-soft">{label}</p><ul className="divide-y rounded-md border">{items.map((d) => <li key={d.id} className="flex items-center gap-2 px-3 py-1.5"><button type="button" className="min-w-0 flex-1 truncate text-left hover:underline" onClick={() => open(d.key)}><span className="mr-2 text-soft">{d.key}</span>{d.title}</button><StatusChip name={d.status} category={d.category as "TODO"} />{editable && <IconButton label="Remover dependência" icon={X} onClick={() => remove.mutate(pair(d.id))} />}</li>)}</ul></div>
+    <div className="mb-2"><p className="mb-1 text-soft">{label}</p><ul className="rows">{items.map((d) => <li key={d.id} className="flex items-center min-h-12 gap-2.5 px-3 py-1.5"><button type="button" className="min-w-0 flex-1 truncate text-left hover:underline" onClick={() => open(d.key)}><span className="mr-2 text-soft">{d.key}</span>{d.title}</button><span className="w-9 shrink-0 sm:w-30"><StatusChip name={d.status} category={d.category as "TODO"} /></span>{editable && <IconButton label="Remover dependência" icon={X} onClick={() => remove.mutate(pair(d.id))} />}</li>)}</ul></div>
   );
   if (!editable && !issue.blockedBy.length && !issue.blocks.length) return null;
   return (
@@ -181,10 +179,10 @@ function Attachments({ issue, editable, meId, canManage }: { issue: IssueDetail;
       <div className="mb-2 flex items-center justify-between"><h2>Anexos</h2>{editable && <Button variant="ghost" icon={Paperclip} loading={upload.isPending} onClick={() => input.current?.click()}>Anexar arquivo</Button>}</div>
       <input ref={input} type="file" multiple hidden aria-label="Arquivo para anexar" onChange={(e) => { if (e.target.files?.length) upload.mutate([...e.target.files]); e.target.value = ""; }} />
       {!issue.attachmentList.length ? <p className="text-soft">{editable ? "Arraste arquivos para cá ou use o botão. Até 4 MB cada." : "Nenhum anexo."}</p> : (
-        <ul className="grid gap-2 sm:grid-cols-2">{issue.attachmentList.map((a) => <li key={a.id} className="flex items-center gap-2 rounded-md border p-2">
-          {a.mimeType.startsWith("image/") ? <img src={`/api/attachments/${a.id}`} alt="" className="size-10 rounded-sm object-cover" /> : <span className="grid size-10 place-items-center rounded-sm bg-ground"><Paperclip size={16} /></span>}
-          <div className="min-w-0 flex-1"><p className="truncate font-medium">{a.fileName}</p><p className="text-xs text-soft">{fileSize(a.size)}, {a.uploader}</p></div>
-          <a href={`/api/attachments/${a.id}`} download={a.fileName} aria-label={`Baixar ${a.fileName}`} className="grid size-8 place-items-center rounded-md hover:bg-tint"><Download size={16} /></a>
+        <ul className="grid gap-2 sm:grid-cols-2">{issue.attachmentList.map((a) => <li key={a.id} className="flex items-center gap-3 rounded-lg bg-ground p-2">
+          {a.mimeType.startsWith("image/") ? <img src={`/api/attachments/${a.id}`} alt="" className="size-11 rounded-md object-cover" /> : <span className="grid size-11 place-items-center rounded-md bg-card"><Paperclip size={16} /></span>}
+          <div className="min-w-0 flex-1"><p className="truncate font-medium">{a.fileName}</p><p className="text-[13px] text-soft">{fileSize(a.size)}, {a.uploader}</p></div>
+          <a href={`/api/attachments/${a.id}`} download={a.fileName} aria-label={`Baixar ${a.fileName}`} className="grid size-10 place-items-center rounded-full hover:bg-tint"><Download size={16} /></a>
           {editable && (a.uploaderId === meId || canManage) && <IconButton label={`Remover ${a.fileName}`} icon={Trash2} onClick={() => setRemoving(a)} />}
         </li>)}</ul>
       )}

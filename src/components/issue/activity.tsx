@@ -22,13 +22,13 @@ export function describe(a: Activity) {
 
 export function ActivityList({ items, onOpen }: { items: Activity[]; onOpen?: (key: string) => void }) {
   return (
-    <ul className="space-y-3">
+    <ul className="space-y-4">
       {items.map((a) => (
-        <li key={a.id} className="flex gap-2.5">
-          <Avatar person={a.actor ?? { name: "Eixo", avatarColor: "#5F566A" }} size={26} />
+        <li key={a.id} className="flex gap-3">
+          <Avatar person={a.actor ?? { name: "Eixo", avatarColor: "var(--edge)" }} size={32} />
           <div className="min-w-0">
             <p className="break-words"><strong className="font-semibold">{a.actor?.name ?? "Sistema"}</strong> {describe(a)}{a.issue && onOpen && <> em <button type="button" className="text-ion hover:underline" onClick={() => onOpen(a.issue!.key)}>{a.issue.key} {a.issue.title}</button></>}</p>
-            <p className="text-xs text-soft">{timeAgo(a.createdAt)}</p>
+            <p className="text-[13px] text-soft">{timeAgo(a.createdAt)}</p>
           </div>
         </li>
       ))}

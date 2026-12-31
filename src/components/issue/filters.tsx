@@ -26,7 +26,7 @@ export function useIssueFilter(project: ProjectDetail, issues: IssueCard[] | und
       <MultiFilter label="Prioridade" value={f.priorities} onChange={(priorities) => setF({ ...f, priorities })} options={PRIORITIES.map((p) => ({ id: p, label: PRIORITY_LABEL[p], icon: <PriorityIcon priority={p} /> }))} />
       <MultiFilter label="Epic" value={f.epics} onChange={(e) => setF({ ...f, epics: e })} options={[...epics.map((e) => ({ id: e.id, label: e.title })), { id: "none", label: "Sem epic" }]} />
       <MultiFilter label="Tipo" value={f.types} onChange={(types) => setF({ ...f, types })} options={(["STORY", "TASK", "BUG", "SUBTASK"] as IssueTypeName[]).map((t) => ({ id: t, label: TYPE_LABEL[t], icon: <TypeIcon type={t} /> }))} />
-      {active && <button type="button" className="px-1 text-ion hover:underline" onClick={() => setF(START)}>Limpar filtros</button>}
+      {active && <button type="button" className="h-10 rounded-full px-3 font-medium text-ion hover:bg-tint" onClick={() => setF(START)}>Limpar filtros</button>}
     </div>
   );
   return { bar, matches, active };
