@@ -41,17 +41,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   useShortcuts();
   const { shortcuts, set, createIssue } = useUi();
   return (
-    <div className="flex h-dvh flex-col">
-      <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:z-[90] focus:bg-card focus:p-2">Ir para o conteúdo</a>
-      <Topbar />
-      <div className="flex min-h-0 flex-1">
-        <Sidebar />
-        <main id="conteudo" className="min-w-0 flex-1 overflow-y-auto">{children}</main>
+    <div className="flex h-dvh gap-3 p-2 lg:p-3">
+      <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:z-[90] focus:rounded-full focus:bg-card focus:px-4 focus:py-2">Ir para o conteúdo</a>
+      <Sidebar />
+      <div className="flex min-w-0 flex-1 flex-col gap-2 lg:gap-3">
+        <Topbar />
+        <main id="conteudo" className="min-h-0 flex-1 overflow-y-auto rounded-2xl bg-sheet lg:rounded-3xl">{children}</main>
       </div>
       {createIssue && <CreateIssue />}
       <IssueModal />
       <Modal title="Atalhos de teclado" open={shortcuts} onClose={() => set({ shortcuts: false })} size="sm">
-        <dl className="divide-y">{SHORTCUTS.map(([k, label]) => <div key={k} className="flex justify-between gap-4 py-2"><dt>{label}</dt><dd><kbd className="rounded-sm border bg-ground px-1.5 py-0.5 font-sans text-xs">{k}</kbd></dd></div>)}</dl>
+        <dl className="space-y-1">{SHORTCUTS.map(([k, label]) => <div key={k} className="flex items-center justify-between gap-4 rounded-full bg-ground py-1.5 pr-1.5 pl-4"><dt>{label}</dt><dd><kbd className="rounded-full bg-card px-3 py-1 font-sans text-[13px] font-medium">{k}</kbd></dd></div>)}</dl>
       </Modal>
     </div>
   );

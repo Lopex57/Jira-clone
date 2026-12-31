@@ -26,7 +26,7 @@ export default function Page() {
   return (
     <>
       <PageHeader title="Projetos" actions={novo} />
-      <div className="space-y-3 p-4 sm:px-6">
+      <div className="space-y-3 p-4 sm:px-7">
         <div className="flex flex-wrap items-center gap-4"><input type="search" aria-label="Filtrar projetos" placeholder="Filtrar projetos" className="field w-56" value={text} onChange={(e) => setText(e.target.value)} /><label className="flex items-center gap-1.5"><input type="checkbox" checked={archived} onChange={(e) => setArchived(e.target.checked)} />Mostrar arquivados</label></div>
         {!rows.length ? <Empty title={archived ? "Nenhum projeto arquivado" : text ? "Nada com esse nome" : "Nenhum projeto ainda"} text={me.canCreateProject ? "Um projeto reúne tarefas, quadro e relatórios de uma equipe." : "Peça a um administrador para incluir você em um projeto."} /> : (
           <div className="overflow-x-auto rounded-lg border"><table className="w-full text-left"><thead className="bg-ground"><tr><th className="w-10" /><th className="px-3 py-2 font-medium">Nome</th><th className="px-3 py-2 font-medium">Chave</th><th className="hidden px-3 py-2 font-medium md:table-cell">Tipo</th><th className="hidden px-3 py-2 font-medium md:table-cell">Responsável</th><th className="hidden px-3 py-2 font-medium sm:table-cell">Tarefas</th><th className="hidden px-3 py-2 font-medium lg:table-cell">Pessoas</th></tr></thead>

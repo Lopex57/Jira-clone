@@ -62,7 +62,7 @@ export default function Page() {
         <Popover align="end" className="w-72 p-3" trigger={<Button icon={LayoutGrid}>Personalizar</Button>}>
           <ul>{[...widgets, ...ALL.filter((w) => !widgets.includes(w))].map((w) => { const on = widgets.includes(w); const i = widgets.indexOf(w); return <li key={w} className="flex h-8 items-center gap-1"><label className="flex flex-1 items-center gap-2"><input type="checkbox" checked={on} onChange={() => save.mutate(on ? widgets.filter((x) => x !== w) : [...widgets, w])} />{WIDGETS[w]}</label>{on && <><IconButton label={`Subir ${WIDGETS[w]}`} icon={ArrowUp} disabled={i === 0} className="h-6 w-6!" onClick={() => shift(w, -1)} /><IconButton label={`Descer ${WIDGETS[w]}`} icon={ArrowDown} disabled={i === widgets.length - 1} className="h-6 w-6!" onClick={() => shift(w, 1)} /></>}</li>; })}</ul>
         </Popover></>} />
-      <div className="space-y-4 p-4 sm:px-6">
+      <div className="space-y-4 p-4 sm:px-7">
         <dl className="grid grid-cols-2 divide-line overflow-hidden rounded-lg border sm:grid-cols-3 lg:grid-cols-6 lg:divide-x">{stats.map(([label, value, cls]) => <div key={label} className="flex items-baseline justify-between gap-2 px-4 py-3 lg:flex-col lg:justify-start lg:gap-0"><dt className="text-soft">{label}</dt><dd className={`text-xl font-semibold tabular-nums ${cls ?? ""}`}>{value}</dd></div>)}</dl>
         <div className="grid items-start gap-4 lg:grid-cols-2">{widgets.map((w) => <div key={w} className="min-w-0">{render[w]()}</div>)}</div>
       </div>

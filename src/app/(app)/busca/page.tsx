@@ -41,7 +41,7 @@ export default function Page() {
   return (
     <>
       <PageHeader title="Busca avançada" actions={<Button onClick={() => { setAdvanced(!advanced); setDraft(query || build(f)); }}>{advanced ? "Usar filtros" : "Escrever consulta"}</Button>} />
-      <div className="space-y-4 p-4 sm:px-6">
+      <div className="space-y-4 p-4 sm:px-7">
         {advanced ? <form onSubmit={(e) => { e.preventDefault(); go(draft); }} className="space-y-2"><div className="flex gap-2"><input aria-label="Consulta" spellCheck={false} aria-invalid={!!error} className="field h-10" placeholder={EXAMPLES[0]} value={draft} onChange={(e) => setDraft(e.target.value)} /><Button type="submit" variant="primary" className="h-10" loading={isFetching}>Buscar</Button></div>
           <details open={params.get("guia") === "1"}><summary className="text-ion">Como escrever uma consulta</summary><div className="mt-2 max-w-3xl space-y-2 rounded-md bg-ground p-4"><p>Combine campo, operador e valor com AND, OR, NOT e parênteses. Termine com ORDER BY para ordenar.</p><p><strong>Campos:</strong> {QUERY_FIELDS.join(", ")}.</p><p><strong>Operadores:</strong> = != ~ !~ &gt; &gt;= &lt; &lt;= IN, NOT IN, IS EMPTY, IS NOT EMPTY.</p><p><strong>Valores especiais:</strong> currentUser(), openSprints(), today(), -7d, 2w.</p><ul className="space-y-1">{EXAMPLES.map((x) => <li key={x}><button type="button" className="text-left text-ion hover:underline" onClick={() => { setDraft(x); go(x); }}>{x}</button></li>)}</ul></div></details></form>
           : <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

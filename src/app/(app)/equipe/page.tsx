@@ -24,7 +24,7 @@ export default function Page() {
   return (
     <>
       <PageHeader title="Equipe" actions={admin && <Button variant="primary" onClick={() => setInvite({ email: "", role: "MEMBER" })}>Convidar pessoa</Button>} />
-      <div className="max-w-4xl space-y-6 p-4 sm:px-6">
+      <div className="max-w-4xl space-y-6 p-4 sm:px-7">
         <ul className="divide-y rounded-lg border">{people.map((p) => <li key={p.id} className="flex flex-wrap items-center gap-3 px-4 py-2.5"><Avatar person={p} size={32} /><div className="min-w-40 flex-1"><p className="font-medium">{p.name}{p.id === me.id && " (você)"}</p><p className="text-xs text-soft">{p.email}{p.jobTitle && `, ${p.jobTitle}`}</p></div>{admin ? <><select aria-label={`Perfil de ${p.name}`} className="field w-auto" value={p.role} onChange={(e) => role.mutate({ id: p.id, role: e.target.value as RoleName })}>{ROLES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select><IconButton label={`Remover ${p.name}`} icon={Trash2} disabled={p.id === me.id} onClick={() => setRemoving(p)} /></> : <span className="text-soft">{ROLE_LABEL[p.role]}</span>}</li>)}</ul>
         <section><h2 className="mb-2">O que cada perfil pode fazer</h2><dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[170px_1fr]">{ROLES.map(([r, l]) => <div key={r} className="contents"><dt className="font-medium">{l}</dt><dd className="text-soft">{ABOUT[r]}</dd></div>)}</dl></section>
       </div>
