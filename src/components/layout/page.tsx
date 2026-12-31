@@ -25,7 +25,7 @@ export function ProjectPage({ title, actions, children }: { title: string; actio
   return (
     <div className="flex min-h-full flex-col">
       <PageHeader title={title} crumbs={[{ label: "Projetos", href: "/projetos" }, { label: project.name, href: `/p/${project.key}/resumo` }]} actions={actions?.(project)} />
-      {project.archived && <p className="mx-4 mt-3 rounded-md bg-[#fbefd3] px-3 py-2 sm:mx-6">Este projeto está arquivado e só pode ser consultado.</p>}
+      {project.archived && <p className="mx-4 mt-3 rounded-md bg-ember px-3 py-2 sm:mx-6">Este projeto está arquivado e só pode ser consultado.</p>}
       <div className="flex min-h-0 flex-1 flex-col p-4 sm:px-6">{children(project)}</div>
     </div>
   );

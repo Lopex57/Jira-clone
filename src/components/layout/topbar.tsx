@@ -70,7 +70,7 @@ function QuickSearch() {
   return (
     <div ref={box} className="relative ml-auto w-full max-w-md min-w-0" onBlur={(e) => !box.current?.contains(e.relatedTarget) && setOpen(false)}>
       <Search size={16} className="pointer-events-none absolute top-2 left-2.5 text-soft" />
-      <input id="busca-global" type="search" role="combobox" aria-expanded={open && q.length > 1} aria-controls="resultados-busca" aria-label="Buscar tarefas e projetos" placeholder="Buscar" className="field h-8 pl-8" value={text}
+      <input id="busca-global" type="search" role="combobox" aria-expanded={open && q.length > 1} aria-controls="resultados-busca" aria-label="Buscar tarefas e projetos" placeholder="Buscar" className="field pl-8" value={text}
         onChange={(e) => (setText(e.target.value), setOpen(true), setCursor(0))} onFocus={() => setOpen(true)}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown") e.preventDefault(), setCursor((c) => Math.min(c + 1, results.length - 1));
@@ -79,9 +79,9 @@ function QuickSearch() {
           if (e.key === "Enter" && q.length > 1) go(results[cursor].href);
         }} />
       {open && q.length > 1 && (
-        <ul id="resultados-busca" role="listbox" className="absolute inset-x-0 top-10 z-50 overflow-hidden rounded-lg border bg-white py-1 shadow-xl max-sm:fixed max-sm:inset-x-2 max-sm:top-14">
+        <ul id="resultados-busca" role="listbox" className="absolute inset-x-0 top-10 z-50 overflow-hidden rounded-lg border bg-card py-1 shadow-xl max-sm:fixed max-sm:inset-x-2 max-sm:top-14">
           {data && !data.issues.length && !data.projects.length && !isFetching && <li className="px-3 py-2 text-soft">Nada encontrado para “{q}”.</li>}
-          {results.map((r, i) => <li key={r.id} role="option" aria-selected={i === cursor}><button type="button" tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={() => go(r.href)} className={clsx("flex w-full items-center gap-2 px-3 py-1.5 text-left", i === cursor ? "bg-plum-wash" : "hover:bg-wash")}>{r.node}</button></li>)}
+          {results.map((r, i) => <li key={r.id} role="option" aria-selected={i === cursor}><button type="button" tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={() => go(r.href)} className={clsx("flex w-full items-center gap-2 px-3 py-1.5 text-left", i === cursor ? "bg-tint" : "hover:bg-tint")}>{r.node}</button></li>)}
         </ul>
       )}
     </div>
@@ -95,16 +95,16 @@ function Notices({ unread }: { unread: number }) {
   const read = useAction((id?: string) => api("POST", "/notifications/read", { id }));
   return (
     <Popover open={open} onOpenChange={setOpen} align="end" className="flex max-h-[70vh] w-[min(400px,calc(100vw-16px))] flex-col"
-      trigger={<button type="button" aria-label={`Notificações, ${unread} não lidas`} className="relative grid size-8 shrink-0 place-items-center rounded-md hover:bg-panel"><Bell size={17} />{unread > 0 && <span className="absolute -top-0.5 -right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-rust px-1 text-[10px] font-bold text-white">{unread > 99 ? "99+" : unread}</span>}</button>}>
-      <div className="flex items-center justify-between border-b px-4 py-2.5"><h2>Notificações</h2><button type="button" disabled={!unread} className="text-sm text-plum disabled:text-soft" onClick={() => read.mutate(undefined)}>Marcar todas como lidas</button></div>
+      trigger={<button type="button" aria-label={`Notificações, ${unread} não lidas`} className="relative grid size-8 shrink-0 place-items-center rounded-md hover:bg-tint"><Bell size={17} />{unread > 0 && <span className="absolute -top-0.5 -right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-alert px-1 text-[10px] font-bold text-on-ion">{unread > 99 ? "99+" : unread}</span>}</button>}>
+      <div className="flex items-center justify-between border-b px-4 py-2.5"><h2>Notificações</h2><button type="button" disabled={!unread} className="text-sm text-ion disabled:text-soft" onClick={() => read.mutate(undefined)}>Marcar todas como lidas</button></div>
       <ul className="overflow-y-auto">
         {data?.length === 0 && <li className="p-6 text-center text-soft">Avisos de atribuições, menções e prazos aparecem aqui.</li>}
         {data?.map((n) => (
-          <li key={n.id} className="flex items-start border-b last:border-0 hover:bg-wash">
+          <li key={n.id} className="flex items-start border-b last:border-0 hover:bg-tint">
             <button type="button" className="min-w-0 flex-1 px-4 py-2.5 text-left" onClick={() => { if (!n.readAt) read.mutate(n.id); setOpen(false); router.push(n.link); }}>
               <p className={clsx(!n.readAt && "font-semibold")}>{n.title}</p><p className="text-xs text-soft">{timeAgo(n.createdAt)}</p>
             </button>
-            {!n.readAt && <IconButton label="Marcar como lida" className="mt-1.5 mr-1" onClick={() => read.mutate(n.id)}><span className="size-2 rounded-full bg-plum" /></IconButton>}
+            {!n.readAt && <IconButton label="Marcar como lida" className="mt-1.5 mr-1" onClick={() => read.mutate(n.id)}><span className="size-2 rounded-full bg-ion" /></IconButton>}
           </li>
         ))}
       </ul>

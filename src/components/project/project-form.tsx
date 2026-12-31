@@ -4,10 +4,9 @@ import { useState } from "react";
 import { Button, Field } from "@/components/ui/kit";
 import { PROJECT_ICONS, ProjectIcon } from "@/components/ui/marks";
 import { usePeople } from "@/hooks/queries";
-import { PROJECT_TYPE_LABEL } from "@/lib/labels";
+import { PALETTE, PROJECT_TYPE_LABEL } from "@/lib/labels";
 import type { ProjectDetail } from "@/lib/types";
 
-const COLORS = ["#7A3B5E", "#2F6F73", "#A65A1F", "#4B5AA3", "#6B7A1E", "#9C3D3D", "#3F7D55", "#5F566A"];
 const HINT = { SCRUM: "Trabalho em sprints, com backlog e velocidade.", KANBAN: "Fluxo contínuo, com limite de tarefas por coluna.", TASKS: "Lista simples de tarefas, sem cerimônias." };
 export type ProjectValues = { name: string; key: string; description: string; icon: string; color: string; type: ProjectDetail["type"]; methodology: string; leadId: string | null; memberIds: string[] };
 const suggestKey = (name: string) => {
@@ -18,7 +17,7 @@ const suggestKey = (name: string) => {
 
 export function ProjectForm({ initial, onSubmit, loading, submit, disabled }: { initial?: ProjectDetail; onSubmit: (v: ProjectValues) => void; loading: boolean; submit: string; disabled?: boolean }) {
   const { data: people } = usePeople();
-  const [v, setV] = useState<ProjectValues>({ name: initial?.name ?? "", key: initial?.key ?? "", description: initial?.description ?? "", icon: initial?.icon ?? "layers", color: initial?.color ?? COLORS[0], type: initial?.type ?? "SCRUM", methodology: initial?.methodology ?? "", leadId: initial?.leadId ?? null, memberIds: [] });
+  const [v, setV] = useState<ProjectValues>({ name: initial?.name ?? "", key: initial?.key ?? "", description: initial?.description ?? "", icon: initial?.icon ?? "layers", color: initial?.color ?? PALETTE[0], type: initial?.type ?? "SCRUM", methodology: initial?.methodology ?? "", leadId: initial?.leadId ?? null, memberIds: [] });
   const [touched, setTouched] = useState(false);
   const set = (patch: Partial<ProjectValues>) => setV((old) => ({ ...old, ...patch }));
   const keyOk = /^[A-Z][A-Z0-9]{1,9}$/.test(v.key);
@@ -36,10 +35,10 @@ export function ProjectForm({ initial, onSubmit, loading, submit, disabled }: { 
       </div>
       <div className="flex flex-wrap items-center gap-6">
         <ProjectIcon icon={v.icon} color={v.color} size={44} />
-        <div role="radiogroup" aria-label="Ícone" className="flex flex-wrap gap-1">{Object.entries(PROJECT_ICONS).map(([id, Icon]) => <button key={id} type="button" role="radio" aria-checked={v.icon === id} aria-label={id} onClick={() => set({ icon: id })} className={clsx("grid size-8 place-items-center rounded-md border", v.icon === id ? "border-plum bg-plum-wash" : "border-transparent hover:bg-wash")}><Icon size={17} /></button>)}</div>
-        <div role="radiogroup" aria-label="Cor" className="flex gap-1.5">{COLORS.map((c) => <button key={c} type="button" role="radio" aria-checked={v.color === c} aria-label={`Cor ${c}`} onClick={() => set({ color: c })} style={{ background: c }} className={clsx("size-6 rounded-full", v.color === c && "ring-2 ring-ink ring-offset-2")} />)}</div>
+        <div role="radiogroup" aria-label="Ícone" className="flex flex-wrap gap-1">{Object.entries(PROJECT_ICONS).map(([id, Icon]) => <button key={id} type="button" role="radio" aria-checked={v.icon === id} aria-label={id} onClick={() => set({ icon: id })} className={clsx("grid size-10 place-items-center rounded-full border-[1.5px]", v.icon === id ? "border-ion bg-tint" : "border-transparent hover:bg-tint")}><Icon size={17} /></button>)}</div>
+        <div role="radiogroup" aria-label="Cor" className="flex gap-1.5">{[...new Set([...(initial ? [initial.color] : []), ...PALETTE])].map((c) => <button key={c} type="button" role="radio" aria-checked={v.color === c} aria-label={`Cor ${c}`} onClick={() => set({ color: c })} style={{ background: c }} className={clsx("size-8 rounded-full", v.color === c && "ring-2 ring-ink ring-offset-2 ring-offset-sheet")} />)}</div>
       </div>
-      {!initial && people && people.length > 1 && <fieldset><legend className="mb-1 text-[13px] font-medium">Equipe</legend><div className="grid max-h-36 gap-1 overflow-y-auto rounded-md border p-2 sm:grid-cols-2">{people.map((x) => <label key={x.id} className="flex items-center gap-2"><input type="checkbox" className="accent-plum" checked={v.memberIds.includes(x.id)} onChange={(e) => set({ memberIds: e.target.checked ? [...v.memberIds, x.id] : v.memberIds.filter((m) => m !== x.id) })} />{x.name}</label>)}</div></fieldset>}
+      {!initial && people && people.length > 1 && <fieldset><legend className="mb-1.5 pl-1 text-sm font-semibold">Equipe</legend><div className="grid max-h-36 gap-2 overflow-y-auto rounded-xl bg-ground p-4 sm:grid-cols-2">{people.map((x) => <label key={x.id} className="flex items-center gap-2"><input type="checkbox" checked={v.memberIds.includes(x.id)} onChange={(e) => set({ memberIds: e.target.checked ? [...v.memberIds, x.id] : v.memberIds.filter((m) => m !== x.id) })} />{x.name}</label>)}</div></fieldset>}
       {!disabled && <div className="flex justify-end"><Button type="submit" variant="primary" loading={loading} disabled={!keyOk && !initial}>{submit}</Button></div>}
     </fieldset></form>
   );

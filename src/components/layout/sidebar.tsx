@@ -28,7 +28,7 @@ export function Sidebar() {
   const link = ([slug, label, Icon]: Item, href: string) => {
     const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
     const node = (
-      <Link key={slug} href={href} aria-current={active ? "page" : undefined} aria-label={small ? label : undefined} className={clsx("flex h-8 items-center gap-2.5 rounded-md px-2", small && "justify-center", active ? "bg-plum-wash font-semibold text-plum-dark" : "text-[#40374a] hover:bg-panel")}>
+      <Link key={slug} href={href} aria-current={active ? "page" : undefined} aria-label={small ? label : undefined} className={clsx("flex h-8 items-center gap-2.5 rounded-md px-2", small && "justify-center", active ? "bg-tint font-semibold text-ink" : "text-soft hover:bg-tint")}>
         <Icon size={17} className="shrink-0" />{!small && <span className="truncate">{label}</span>}
       </Link>
     );
@@ -38,7 +38,7 @@ export function Sidebar() {
   return (
     <>
       {drawer && <button aria-label="Fechar menu" className="fixed inset-0 z-40 bg-ink/40 lg:hidden" onClick={() => set({ drawer: false })} />}
-      <nav aria-label="Principal" className={clsx("z-40 flex shrink-0 flex-col border-r bg-wash transition-[width]", drawer ? "fixed inset-y-0 left-0 w-64" : "hidden lg:flex", small ? "lg:w-14" : "lg:w-60")}>
+      <nav aria-label="Principal" className={clsx("z-40 flex shrink-0 flex-col border-r bg-ground transition-[width]", drawer ? "fixed inset-y-0 left-0 w-64" : "hidden lg:flex", small ? "lg:w-14" : "lg:w-60")}>
         {drawer && <div className="flex justify-end p-2"><Button variant="ghost" icon={X} aria-label="Fechar menu" onClick={() => set({ drawer: false })} /></div>}
         <div className="flex-1 space-y-0.5 overflow-y-auto p-2">
           {GENERAL.map((i) => link(i, i[0]))}

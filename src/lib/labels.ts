@@ -8,7 +8,9 @@ export type CategoryName = (typeof CATEGORIES)[number];
 export const TYPE_LABEL: Record<IssueTypeName, string> = { EPIC: "Epic", STORY: "Story", TASK: "Task", BUG: "Bug", SUBTASK: "Subtask" };
 export const PRIORITY_LABEL: Record<PriorityName, string> = { HIGHEST: "Highest", HIGH: "High", MEDIUM: "Medium", LOW: "Low", LOWEST: "Lowest" };
 export const CATEGORY_LABEL: Record<CategoryName, string> = { TODO: "A fazer", DOING: "Em andamento", DONE: "Concluído" };
-export const CATEGORY_COLOR: Record<CategoryName, string> = { TODO: "#A9A3B5", DOING: "#D99A1C", DONE: "#2F8F6B" };
+export const CATEGORY_COLOR: Record<CategoryName, string> = { TODO: "var(--todo)", DOING: "var(--doing)", DONE: "var(--done)" };
+/** Cores de pessoas e projetos: todas leem bem com texto branco. */
+export const PALETTE = ["#006F6C", "#2B5C8A", "#5B4FA3", "#8A3F73", "#A83800", "#7A5A00", "#3B6E32", "#4A5C61"];
 export const PROJECT_TYPE_LABEL = { SCRUM: "Scrum", KANBAN: "Kanban", TASKS: "Gerenciamento de tarefas" } as const;
 export const SPRINT_STATE_LABEL = { PLANNED: "Planejado", ACTIVE: "Ativo", COMPLETED: "Concluído" } as const;
 

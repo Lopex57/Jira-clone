@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PALETTE } from "@/lib/labels";
 import { can } from "@/lib/permissions";
 import { checkPassword, createSession, hashPassword, newToken, sessionCookie, sha256 } from "../auth";
 import { db } from "../db";
@@ -7,7 +8,6 @@ import { badRequest, HttpError, notFound } from "../errors";
 import { clientIp, parse, publicRoute, rateLimit, route } from "../http";
 import { mailReady, sendMail } from "../mail";
 
-const AVATARS = ["#7A3B5E", "#2F6F73", "#A65A1F", "#4B5AA3", "#6B7A1E", "#9C3D3D", "#3F7D55", "#6A4C93"];
 const email = z.email("Informe um e-mail válido.").trim().toLowerCase().max(200);
 const password = z.string().min(8, "A senha precisa de pelo menos 8 caracteres.").max(72, "Use no máximo 72 caracteres.");
 const name = z.string().trim().min(2, "Informe seu nome.").max(80);
@@ -31,7 +31,7 @@ publicRoute("POST", "/auth/register", async ({ req }) => {
     return signIn(req, existing.id, existing.memberships[0].workspaceId);
   }
   const { user, workspace } = await db.$transaction(async (tx) => {
-    const user = await tx.user.create({ data: { name: data.name, email: data.email, passwordHash, jobTitle: data.jobTitle || null, avatarColor: AVATARS[data.name.length % AVATARS.length] } });
+    const user = await tx.user.create({ data: { name: data.name, email: data.email, passwordHash, jobTitle: data.jobTitle || null, avatarColor: PALETTE[data.name.length % PALETTE.length] } });
     const workspace = await tx.workspace.create({ data: { name: data.workspace || `Espaço de ${data.name.split(" ")[0]}`, members: { create: { userId: user.id, role: "ADMIN" } } } });
     return { user, workspace };
   });
@@ -100,7 +100,7 @@ publicRoute("POST", "/auth/invite/:token", async ({ params, req }) => {
   const passwordHash = user ? "" : await hashPassword(data.password);
   const userName = user ? "" : name.parse(data.name);
   const userId = await db.$transaction(async (tx) => {
-    user ??= await tx.user.create({ data: { name: userName, email: invite.email, passwordHash, avatarColor: AVATARS[userName.length % AVATARS.length] } });
+    user ??= await tx.user.create({ data: { name: userName, email: invite.email, passwordHash, avatarColor: PALETTE[userName.length % PALETTE.length] } });
     const key = { workspaceId: invite.workspaceId, userId: user.id };
     await tx.workspaceMember.upsert({ where: { workspaceId_userId: key }, create: { ...key, role: invite.role }, update: {} });
     await tx.invite.update({ where: { id: invite.id }, data: { acceptedAt: new Date() } });

@@ -26,7 +26,7 @@ export function IssueModal() {
     <D.Root open={!!openKey} onOpenChange={(v) => !v && open(null)}>
       <D.Portal>
         <D.Overlay className="fixed inset-0 z-40 bg-ink/45" />
-        <D.Content aria-describedby="" className="fixed inset-x-0 top-0 z-40 mx-auto outline-none flex h-dvh w-full max-w-6xl flex-col bg-white shadow-2xl sm:top-[4vh] sm:h-[92vh] sm:w-[calc(100vw-32px)] sm:rounded-lg">
+        <D.Content aria-describedby="" className="fixed inset-x-0 top-0 z-40 mx-auto outline-none flex h-dvh w-full max-w-6xl flex-col bg-card shadow-2xl sm:top-[4vh] sm:h-[92vh] sm:w-[calc(100vw-32px)] sm:rounded-lg">
           {error ? <><D.Title className="sr-only">Tarefa indisponível</D.Title><Empty title="Tarefa indisponível" text={error.message} action={<Button onClick={() => open(null)}>Fechar</Button>} /></>
             : issue && project ? <Detail key={issue.id} issue={issue} project={project} />
             : <div className="space-y-4 p-6"><D.Title className="sr-only">Carregando tarefa</D.Title><Skeleton className="h-6 w-40" /><Skeleton className="h-9 w-2/3" /><Skeleton className="h-64" /></div>}
@@ -37,7 +37,7 @@ export function IssueModal() {
 }
 
 const Row = ({ label, children }: { label: string; children: ReactNode }) => <label className="grid grid-cols-[104px_1fr] items-center gap-2"><span className="text-soft">{label}</span>{children}</label>;
-const inline = "field border-transparent! bg-transparent! hover:bg-wash! disabled:opacity-100";
+const inline = "field border-transparent! bg-transparent! hover:bg-tint! disabled:opacity-100";
 
 function Detail({ issue, project }: { issue: IssueDetail; project: ProjectDetail }) {
   const { open } = useIssueParam();
@@ -78,14 +78,14 @@ function Detail({ issue, project }: { issue: IssueDetail; project: ProjectDetail
           <Attachments issue={issue} editable={editable} meId={me?.id} canManage={can(issue.role, "project.edit")} />
           <section>
             <div role="tablist" aria-label="Atividade" className="mb-4 flex gap-4 border-b">
-              {([["comentarios", `Comentários (${issue.commentList.length})`], ["historico", "Histórico"]] as const).map(([id, label]) => <button key={id} role="tab" type="button" aria-selected={tab === id} onClick={() => setTab(id)} className={clsx("-mb-px border-b-2 pb-2 font-medium", tab === id ? "border-plum text-plum-dark" : "border-transparent text-soft")}>{label}</button>)}
+              {([["comentarios", `Comentários (${issue.commentList.length})`], ["historico", "Histórico"]] as const).map(([id, label]) => <button key={id} role="tab" type="button" aria-selected={tab === id} onClick={() => setTab(id)} className={clsx("-mb-px border-b-2 pb-2 font-medium", tab === id ? "border-ion text-ink" : "border-transparent text-soft")}>{label}</button>)}
             </div>
             {tab === "comentarios" ? <Comments issue={issue} people={project.people} canComment={can(issue.role, "comment.create") && !issue.archived} /> : <ActivityList items={issue.activity} />}
           </section>
         </div>
-        <aside aria-label="Detalhes" className="space-y-1.5 border-t p-4 lg:overflow-y-auto lg:border-t-0 lg:border-l lg:bg-[#fbfafc]">
+        <aside aria-label="Detalhes" className="space-y-1.5 border-t p-4 lg:overflow-y-auto lg:border-t-0 lg:border-l lg:bg-ground">
           <div className="mb-3 flex items-center gap-2">
-            <select aria-label="Status" disabled={!editable} value={issue.statusId} onChange={(e) => save.mutate({ statusId: e.target.value })} className={clsx("field w-auto font-semibold", { TODO: "bg-panel!", DOING: "bg-[#fbefd3]!", DONE: "bg-[#dcefe6]!" }[status.category])}>{allowed.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
+            <select aria-label="Status" disabled={!editable} value={issue.statusId} onChange={(e) => save.mutate({ statusId: e.target.value })} className={clsx("field w-auto font-semibold", { TODO: "bg-ground!", DOING: "bg-ember!", DONE: "bg-tint!" }[status.category])}>{allowed.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
             {save.isPending && <span role="status" className="text-xs text-soft">Salvando</span>}
           </div>
           <Row label="Responsável"><span className="flex items-center gap-1"><Avatar person={person(issue.assigneeId)} size={24} />{picker(issue.assigneeId, "assigneeId", project.people.map((p) => [p.id, p.name]), "Sem responsável")}</span></Row>
@@ -116,7 +116,7 @@ function Title({ issue, editable, onSave }: { issue: IssueDetail; editable: bool
     <div><D.Title className="sr-only">{issue.key} {issue.title}</D.Title>
       <textarea aria-label="Título" rows={1} readOnly={!editable} maxLength={255} value={text} onChange={(e) => setText(e.target.value.replace(/\n/g, " "))} onBlur={commit}
         onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(), e.currentTarget.blur(); if (e.key === "Escape") e.stopPropagation(), setText(issue.title); }}
-        className="-mx-2 field-sizing-content w-full resize-none rounded-md px-2 py-1 text-[22px] leading-tight font-semibold tracking-tight hover:bg-wash focus:bg-white" />
+        className="-mx-2 field-sizing-content w-full resize-none rounded-md px-2 py-1 text-[22px] leading-tight font-semibold tracking-tight hover:bg-tint focus:bg-card" />
     </div>
   );
 }
@@ -182,9 +182,9 @@ function Attachments({ issue, editable, meId, canManage }: { issue: IssueDetail;
       <input ref={input} type="file" multiple hidden aria-label="Arquivo para anexar" onChange={(e) => { if (e.target.files?.length) upload.mutate([...e.target.files]); e.target.value = ""; }} />
       {!issue.attachmentList.length ? <p className="text-soft">{editable ? "Arraste arquivos para cá ou use o botão. Até 4 MB cada." : "Nenhum anexo."}</p> : (
         <ul className="grid gap-2 sm:grid-cols-2">{issue.attachmentList.map((a) => <li key={a.id} className="flex items-center gap-2 rounded-md border p-2">
-          {a.mimeType.startsWith("image/") ? <img src={`/api/attachments/${a.id}`} alt="" className="size-10 rounded-sm object-cover" /> : <span className="grid size-10 place-items-center rounded-sm bg-panel"><Paperclip size={16} /></span>}
+          {a.mimeType.startsWith("image/") ? <img src={`/api/attachments/${a.id}`} alt="" className="size-10 rounded-sm object-cover" /> : <span className="grid size-10 place-items-center rounded-sm bg-ground"><Paperclip size={16} /></span>}
           <div className="min-w-0 flex-1"><p className="truncate font-medium">{a.fileName}</p><p className="text-xs text-soft">{fileSize(a.size)}, {a.uploader}</p></div>
-          <a href={`/api/attachments/${a.id}`} download={a.fileName} aria-label={`Baixar ${a.fileName}`} className="grid size-8 place-items-center rounded-md hover:bg-panel"><Download size={16} /></a>
+          <a href={`/api/attachments/${a.id}`} download={a.fileName} aria-label={`Baixar ${a.fileName}`} className="grid size-8 place-items-center rounded-md hover:bg-tint"><Download size={16} /></a>
           {editable && (a.uploaderId === meId || canManage) && <IconButton label={`Remover ${a.fileName}`} icon={Trash2} onClick={() => setRemoving(a)} />}
         </li>)}</ul>
       )}

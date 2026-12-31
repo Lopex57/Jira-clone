@@ -97,19 +97,19 @@ export function Timeline({ project }: { project: ProjectDetail }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">{filter.bar}
-        <div role="group" aria-label="Escala" className="flex overflow-hidden rounded-md border sm:ml-auto">{(Object.keys(ZOOM) as (keyof typeof ZOOM)[]).map((z) => <button key={z} type="button" aria-pressed={zoom === z} onClick={() => setZoom(z)} className={clsx("h-8 px-3 first-letter:uppercase", zoom === z ? "bg-plum text-white" : "hover:bg-wash")}>{z[0].toUpperCase() + z.slice(1)}</button>)}</div>
+        <div role="group" aria-label="Escala" className="flex overflow-hidden rounded-md border sm:ml-auto">{(Object.keys(ZOOM) as (keyof typeof ZOOM)[]).map((z) => <button key={z} type="button" aria-pressed={zoom === z} onClick={() => setZoom(z)} className={clsx("h-8 px-3 first-letter:uppercase", zoom === z ? "bg-ion text-on-ion" : "hover:bg-tint")}>{z[0].toUpperCase() + z.slice(1)}</button>)}</div>
       </div>
       {!rows.length ? <Empty title="Nada no cronograma" text="Crie uma epic ou defina início e vencimento em uma tarefa." /> : (
         <div ref={scroller} className="relative max-h-[72vh] overflow-auto rounded-lg border">
           <div style={{ width: `calc(var(--names) + ${total}px)` }} className="relative [--names:150px] sm:[--names:290px]">
-            <div className="sticky top-0 z-20 flex h-11 border-b bg-wash"><div className="sticky left-0 z-10 flex w-(--names) shrink-0 items-center border-r bg-wash px-3 font-medium">Item</div><div className="relative flex-1">{months.map((m) => <span key={m.left} className="absolute top-1 border-l pl-1.5 text-xs font-medium whitespace-nowrap" style={{ left: m.left, height: 40 }}>{m.label}</span>)}{weeks.map((w) => <span key={w} className="absolute bottom-0.5 pl-1.5 text-[11px] text-soft" style={{ left: diffDays(min, w) * px }}>{w.slice(8)}</span>)}</div></div>
+            <div className="sticky top-0 z-20 flex h-11 border-b bg-ground"><div className="sticky left-0 z-10 flex w-(--names) shrink-0 items-center border-r bg-ground px-3 font-medium">Item</div><div className="relative flex-1">{months.map((m) => <span key={m.left} className="absolute top-1 border-l pl-1.5 text-xs font-medium whitespace-nowrap" style={{ left: m.left, height: 40 }}>{m.label}</span>)}{weeks.map((w) => <span key={w} className="absolute bottom-0.5 pl-1.5 text-[11px] text-soft" style={{ left: diffDays(min, w) * px }}>{w.slice(8)}</span>)}</div></div>
             {rows.map(({ issue, children, depth }, n) => {
               const s = spans[n];
               const doneShare = children.length ? children.filter((c) => category.get(c.statusId) === "DONE").length / children.length : category.get(issue.statusId) === "DONE" ? 1 : 0;
               const color = issue.type === "EPIC" ? "#A65A1F" : CATEGORY_COLOR[category.get(issue.statusId)!];
               return (
                 <div key={issue.id} className="flex" style={{ height: ROW }}>
-                  <div className="sticky left-0 z-10 flex w-(--names) shrink-0 items-center gap-1.5 border-r border-b bg-white px-2" style={{ paddingLeft: 8 + depth * 22 }}>
+                  <div className="sticky left-0 z-10 flex w-(--names) shrink-0 items-center gap-1.5 border-r border-b bg-card px-2" style={{ paddingLeft: 8 + depth * 22 }}>
                     {issue.type === "EPIC" && <button type="button" aria-expanded={!closed.includes(issue.id)} aria-label={`${closed.includes(issue.id) ? "Expandir" : "Recolher"} ${issue.title}`} onClick={() => setClosed((c) => (c.includes(issue.id) ? c.filter((x) => x !== issue.id) : [...c, issue.id]))}>{closed.includes(issue.id) ? <ChevronRight size={15} /> : <ChevronDown size={15} />}</button>}
                     <TypeIcon type={issue.type} size={15} /><button type="button" className="truncate text-left hover:underline" title={issue.title} onClick={() => open(issue.key)}>{issue.title}</button>
                   </div>
@@ -126,7 +126,7 @@ export function Timeline({ project }: { project: ProjectDetail }) {
                         {drag?.id === issue.id && <span className="pointer-events-none relative px-1.5 text-[11px] whitespace-nowrap">{formatDay(s.start)} a {formatDay(s.end)}</span>}
                         {editable && (["start", "end"] as const).map((side) => <span key={side} data-handle={side} className={clsx("absolute inset-y-0 w-1.5 cursor-ew-resize opacity-0 group-hover:opacity-100", side === "start" ? "left-0" : "right-0")} style={{ background: color }} onPointerDown={(e) => begin(e, issue, side, s)} onPointerMove={during} onPointerUp={(e) => { e.stopPropagation(); finish(issue, s); }} />)}
                       </div>
-                    ) : editable && <button type="button" className="absolute top-1.5 rounded-sm border border-dashed px-2 py-0.5 text-xs text-soft hover:bg-wash" style={{ left: diffDays(min, today) * px + 6 }} onClick={() => move.mutate({ issue, patch: { startDate: today, dueDate: addDays(today, 13) } })}>Definir datas</button>}
+                    ) : editable && <button type="button" className="absolute top-1.5 rounded-sm border border-dashed px-2 py-0.5 text-xs text-soft hover:bg-tint" style={{ left: diffDays(min, today) * px + 6 }} onClick={() => move.mutate({ issue, patch: { startDate: today, dueDate: addDays(today, 13) } })}>Definir datas</button>}
                   </div>
                 </div>
               );

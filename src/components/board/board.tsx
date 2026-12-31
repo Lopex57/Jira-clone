@@ -6,7 +6,7 @@ import { ChevronDown, ChevronRight, Plus } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useIssueFilter } from "@/components/issue/filters";
-import { Button, Empty, Skeleton } from "@/components/ui/kit";
+import { Button, buttonClass, Empty, Skeleton } from "@/components/ui/kit";
 import { Weave } from "@/components/ui/marks";
 import { useAction, useIssues, useMoveIssue } from "@/hooks/queries";
 import { useIssueParam } from "@/hooks/use-issue-param";
@@ -49,7 +49,7 @@ export function Board({ project }: { project: ProjectDetail }) {
 
   const dnd = useListsDnd(lists, (id, _from, to, order) => move.mutate({ issue: byId.get(id)!, patch: { statusId: to.split("|")[1] }, order, ...neighbours(order, id) }));
   if (!all) return <div className="grid gap-3 sm:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-96" />)}</div>;
-  if (scrum && !sprint) return <Empty title="Nenhum sprint ativo" text="Planeje o trabalho no backlog e inicie um sprint para usar o quadro." action={<Link href={`/p/${project.key}/backlog`} className="inline-flex h-8 items-center rounded-md bg-plum px-3 font-medium text-white hover:bg-plum-dark">Ir para o backlog</Link>} />;
+  if (scrum && !sprint) return <Empty title="Nenhum sprint ativo" text="Planeje o trabalho no backlog e inicie um sprint para usar o quadro." action={<Link href={`/p/${project.key}/backlog`} className={buttonClass("primary")}>Ir para o backlog</Link>} />;
   const active = dnd.activeId ? byId.get(dnd.activeId) : undefined;
   const statusOf = new Map(project.statuses.map((s) => [s.id, s.category]));
   return (
@@ -59,8 +59,8 @@ export function Board({ project }: { project: ProjectDetail }) {
         <Weave threads={scope.filter((i) => i.type !== "SUBTASK").map((i) => statusOf.get(i.statusId)!)} />
       </div>
       <div className="flex flex-wrap items-center gap-2">{filter.bar}
-        <label className="flex items-center gap-1.5 sm:ml-auto"><span className="text-soft">Agrupar por</span><select className="field h-8 w-auto py-0" value={group} onChange={(e) => setGroup(e.target.value as Group)}><option value="none">Nada</option><option value="assignee">Responsável</option><option value="epic">Epic</option><option value="priority">Prioridade</option></select></label>
-        <label className="flex items-center gap-1.5"><input type="checkbox" className="accent-plum" checked={subtasks} onChange={(e) => setSubtasks(e.target.checked)} />Subtarefas</label>
+        <label className="flex items-center gap-1.5 sm:ml-auto"><span className="text-soft">Agrupar por</span><select className="field w-auto" value={group} onChange={(e) => setGroup(e.target.value as Group)}><option value="none">Nada</option><option value="assignee">Responsável</option><option value="epic">Epic</option><option value="priority">Prioridade</option></select></label>
+        <label className="flex items-center gap-1.5"><input type="checkbox" checked={subtasks} onChange={(e) => setSubtasks(e.target.checked)} />Subtarefas</label>
       </div>
       <DndContext id="quadro" {...dnd.context} accessibility={{ announcements }}>
         <div className="-mx-4 flex-1 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6">
@@ -87,8 +87,8 @@ function Column({ id, status, project, ids, byId, onOpen, editable, compact, tot
   const { setNodeRef, isOver } = useDroppable({ id: `list:${id}` });
   const over = status.wipLimit !== null && total > status.wipLimit;
   return (
-    <div ref={setNodeRef} data-column={status.name} className={clsx("flex w-[250px] flex-1 flex-col rounded-lg bg-wash", compact ? "min-h-20" : "min-h-[52vh]", isOver && "ring-2 ring-plum/40", over && "bg-[#fbf3e2]!")}>
-      <h2 className="flex items-center gap-2 px-3 pt-2.5 pb-2 text-[13px]"><span className="h-3 w-1 rounded-full" style={{ background: CATEGORY_COLOR[status.category] }} />{status.name}<span className={clsx("font-normal", over ? "text-rust" : "text-soft")}>{total}{status.wipLimit !== null && ` de ${status.wipLimit} no máximo`}</span></h2>
+    <div ref={setNodeRef} data-column={status.name} className={clsx("flex w-[250px] flex-1 flex-col rounded-lg bg-ground", compact ? "min-h-20" : "min-h-[52vh]", isOver && "ring-2 ring-ion/40", over && "bg-ember!")}>
+      <h2 className="flex items-center gap-2 px-3 pt-2.5 pb-2 text-[13px]"><span className="h-3 w-1 rounded-full" style={{ background: CATEGORY_COLOR[status.category] }} />{status.name}<span className={clsx("font-normal", over ? "text-alert" : "text-soft")}>{total}{status.wipLimit !== null && ` de ${status.wipLimit} no máximo`}</span></h2>
       <div className="flex flex-1 flex-col gap-2 px-2 pb-2">
         <SortableContext items={ids} strategy={verticalListSortingStrategy}>
           {ids.map((i) => byId.get(i)).filter((i): i is IssueCard => !!i).map((i) => <SortableCard key={i.id} issue={i} project={project} epic={byId.get(i.epicId ?? "")} onOpen={onOpen} disabled={!editable} />)}
@@ -102,9 +102,9 @@ function Column({ id, status, project, ids, byId, onOpen, editable, compact, tot
 export function QuickCreate({ projectKey, extra, label }: { projectKey: string; extra: object; label: string }) {
   const [text, setText] = useState<string | null>(null);
   const create = useAction((title: string) => api("POST", `/projects/${projectKey}/issues`, { title, type: "TASK", ...extra }), { onSuccess: () => setText("") });
-  if (text === null) return <button type="button" aria-label={label} onClick={() => setText("")} className="flex h-8 items-center gap-1.5 rounded-md px-2 text-soft hover:bg-panel hover:text-ink"><Plus size={16} />Criar tarefa</button>;
+  if (text === null) return <button type="button" aria-label={label} onClick={() => setText("")} className="flex h-8 items-center gap-1.5 rounded-md px-2 text-soft hover:bg-tint hover:text-ink"><Plus size={16} />Criar tarefa</button>;
   return (
-    <form className="rounded-md border border-plum bg-white p-2" onSubmit={(e) => { e.preventDefault(); if (text.trim()) create.mutate(text.trim()); }}>
+    <form className="rounded-md border border-ion bg-card p-2" onSubmit={(e) => { e.preventDefault(); if (text.trim()) create.mutate(text.trim()); }}>
       <input autoFocus aria-label="Título da nova tarefa" className="w-full outline-none" placeholder="O que precisa ser feito?" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setText(null)} />
       <div className="mt-2 flex gap-1.5"><Button type="submit" variant="primary" className="h-7" loading={create.isPending} disabled={!text.trim()}>Criar</Button><Button className="h-7" onClick={() => setText(null)}>Fechar</Button></div>
     </form>

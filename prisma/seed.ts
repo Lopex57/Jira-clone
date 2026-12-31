@@ -13,12 +13,12 @@ let state = 42;
 const random = () => ((state = (state * 1103515245 + 12345) % 2147483648) / 2147483648);
 
 const PEOPLE: [string, string, string, string, Role][] = [
-  ["Marina Duarte", "admin", "Diretora de produto", "#7A3B5E", "ADMIN"],
-  ["Rafael Nogueira", "gerente", "Gerente de projeto", "#2F6F73", "MANAGER"],
-  ["Camila Teixeira", "camila", "Desenvolvedora", "#A65A1F", "MEMBER"],
-  ["Bruno Sampaio", "bruno", "Desenvolvedor", "#4B5AA3", "MEMBER"],
-  ["Iara Monteiro", "iara", "Designer", "#3F7D55", "MEMBER"],
-  ["Otávio Prado", "visitante", "Cliente", "#6B7A1E", "VIEWER"],
+  ["Marina Duarte", "admin", "Diretora de produto", "#006F6C", "ADMIN"],
+  ["Rafael Nogueira", "gerente", "Gerente de projeto", "#5B4FA3", "MANAGER"],
+  ["Camila Teixeira", "camila", "Desenvolvedora", "#A83800", "MEMBER"],
+  ["Bruno Sampaio", "bruno", "Desenvolvedor", "#2B5C8A", "MEMBER"],
+  ["Iara Monteiro", "iara", "Designer", "#8A3F73", "MEMBER"],
+  ["Otávio Prado", "visitante", "Cliente", "#7A5A00", "VIEWER"],
 ];
 const EPICS: [string, number, number, [string, IssueTypeName, number][]][] = [
   ["Checkout em uma página", -75, 6, [["Desenhar o fluxo de compra em uma etapa", "STORY", 5], ["Unificar endereço e entrega", "STORY", 5], ["Calcular frete ao digitar o CEP", "STORY", 8], ["Total não atualiza ao remover um item", "BUG", 3], ["Salvar o carrinho para depois", "STORY", 5], ["Validar cupom sem recarregar a página", "TASK", 3], ["Botão de pagar fica escondido no celular", "BUG", 2], ["Medir abandono por etapa", "TASK", 3]]],
@@ -82,7 +82,7 @@ async function main() {
   }
 
   // ---- Projeto Scrum
-  const dev = await project("DEV", "Loja virtual", "Compra, pagamento e acompanhamento de pedidos da loja.", "SCRUM", "bag", "#7A3B5E", "Sprints de duas semanas", users);
+  const dev = await project("DEV", "Loja virtual", "Compra, pagamento e acompanhamento de pedidos da loja.", "SCRUM", "bag", "#006F6C", "Sprints de duas semanas", users);
   const components = await Promise.all([["Interface", "Telas da loja e do painel"], ["Pagamentos", "Cobrança e conciliação"], ["Entregas", "Frete e rastreio"]].map(([name, description]) => db.component.create({ data: { projectId: dev.id, name, description } })));
   const v1 = await db.projectVersion.create({ data: { projectId: dev.id, name: "1.4", description: "Novo checkout", releaseDate: fromDay(addDays(today, -21)), releasedAt: at(-21) } });
   const v2 = await db.projectVersion.create({ data: { projectId: dev.id, name: "1.5", description: "Pix e área do cliente", releaseDate: fromDay(addDays(today, 20)) } });
@@ -161,7 +161,7 @@ async function main() {
   ] });
 
   // ---- Projeto Kanban
-  const sup = await project("SUP", "Suporte da loja", "Pedidos de ajuda que chegam dos clientes e do time comercial.", "KANBAN", "compass", "#2F6F73", "Fluxo contínuo", [rafael, camila, bruno, marina]);
+  const sup = await project("SUP", "Suporte da loja", "Pedidos de ajuda que chegam dos clientes e do time comercial.", "KANBAN", "compass", "#5B4FA3", "Fluxo contínuo", [rafael, camila, bruno, marina]);
   const tickets: [string, IssueTypeName, number, number[], PriorityName][] = [
     ["Cliente não recebe o e-mail de confirmação", "BUG", -28, [-27, -26, -25], "HIGH"], ["Liberar acesso ao novo atendente", "TASK", -24, [-23, -23, -22], "MEDIUM"], ["Pedido aparece duas vezes no painel", "BUG", -19, [-18, -15, -14], "HIGHEST"], ["Corrigir preço do kit de inverno", "TASK", -13, [-12, -12, -11], "HIGH"], ["Nota fiscal com endereço antigo", "BUG", -9, [-8, -6, -5], "MEDIUM"],
     ["Rastreio parado há três dias", "BUG", -6, [-4, -1], "HIGH"], ["Devolução sem estorno", "BUG", -4, [-2], "HIGHEST"], ["Exportar lista de clientes inativos", "TASK", -3, [-1], "LOW"], ["Dúvida sobre prazo na região Norte", "TASK", -2, [], "MEDIUM"], ["Trocar o telefone do rodapé", "TASK", -1, [], "LOWEST"],
@@ -169,7 +169,7 @@ async function main() {
   for (const [i, [title, type, created, path, priority]] of tickets.entries()) await issue(sup, title, type, { created, path, priority, assignee: [camila, bruno][i % 2].id, due: created + 7, labels: ["cliente"] });
 
   // ---- Projeto de tarefas
-  const mkt = await project("CAMP", "Campanha de verão", "Preparação da campanha com data fixa de lançamento.", "TASKS", "megaphone", "#A65A1F", "", [rafael, iara, marina, otavio]);
+  const mkt = await project("CAMP", "Campanha de verão", "Preparação da campanha com data fixa de lançamento.", "TASKS", "megaphone", "#A83800", "", [rafael, iara, marina, otavio]);
   const steps: [string, number[], number][] = [["Definir público e verba", [-14, -12, -11], -11], ["Escolher produtos em destaque", [-9, -8, -7], -6], ["Criar peças para redes sociais", [-4], 3], ["Escrever textos dos e-mails", [-2], 5], ["Aprovar peças com a diretoria", [], 8], ["Agendar publicações", [], 12], ["Publicar a página da campanha", [], 15]];
   for (const [title, path, due] of steps) await issue(mkt, title, "TASK", { created: -18, path, due, start: due - 5, assignee: iara.id, priority: "MEDIUM" });
 
