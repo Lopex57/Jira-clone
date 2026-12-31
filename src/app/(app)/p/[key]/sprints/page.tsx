@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ProjectPage } from "@/components/layout/page";
 import { CompleteSprint, SprintForm } from "@/components/planning/sprint-dialogs";
-import { Button, Empty } from "@/components/ui/kit";
+import { Button, buttonClass, Empty } from "@/components/ui/kit";
 import { Weave } from "@/components/ui/marks";
 import { useAction, useIssues } from "@/hooks/queries";
 import { api } from "@/lib/api";
@@ -43,7 +43,7 @@ function Sprints({ project }: { project: ProjectDetail }) {
                   <div className="min-w-0"><p className="font-semibold">{s.name}</p><p className="text-soft">{SPRINT_STATE_LABEL[s.state]}{s.startDate && `, ${formatDay(s.startDate)} a ${formatDay(s.endDate)}`}</p>{s.goal && <p className="mt-1">{s.goal}</p>}</div>
                   <div className="space-y-1"><Weave threads={inside.map((i) => category.get(i.statusId)!)} height={10} /><p className="text-xs text-soft">{s.completedPoints ?? sum(doneIssues)} de {planned} pontos, {doneIssues.length} finalizadas e {inside.length - doneIssues.length} pendentes</p></div>
                   <div className="flex gap-2">
-                    {s.state !== "PLANNED" && <Link href={`/p/${project.key}/relatorios?sprint=${s.id}`} className="inline-flex h-8 items-center rounded-md border px-3 font-medium hover:bg-wash">Relatório</Link>}
+                    {s.state !== "PLANNED" && <Link href={`/p/${project.key}/relatorios?sprint=${s.id}`} className={buttonClass()}>Relatório</Link>}
                     {manage && s.state !== "COMPLETED" && <Button onClick={() => setDialog({ kind: "edit", sprint: s })}>Editar</Button>}
                     {manage && s.state === "PLANNED" && <Button disabled={!inside.length || project.sprints.some((x) => x.state === "ACTIVE")} onClick={() => setDialog({ kind: "start", sprint: s })}>Iniciar</Button>}
                     {manage && s.state === "ACTIVE" && <Button onClick={() => setDialog({ kind: "complete", sprint: s })}>Concluir</Button>}

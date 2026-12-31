@@ -6,9 +6,9 @@ import { PageHeader } from "@/components/layout/page";
 import { Avatar, Button, Field, PageSkeleton } from "@/components/ui/kit";
 import { useAction, useMe } from "@/hooks/queries";
 import { api } from "@/lib/api";
+import { PALETTE } from "@/lib/labels";
 import type { Me } from "@/lib/types";
 
-const COLORS = ["#7A3B5E", "#2F6F73", "#A65A1F", "#4B5AA3", "#6B7A1E", "#9C3D3D", "#3F7D55", "#6A4C93"];
 
 export default function Page() {
   const { data: me } = useMe();
@@ -28,7 +28,7 @@ function Profile({ me }: { me: Me }) {
       <PageHeader title="Perfil e segurança" />
       <div className="max-w-xl space-y-8 p-4 sm:px-6">
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
-          <div className="flex flex-wrap items-center gap-4"><Avatar person={v} size={56} /><div role="radiogroup" aria-label="Cor do avatar" className="flex gap-2">{COLORS.map((c) => <button key={c} type="button" role="radio" aria-checked={v.avatarColor === c} aria-label={`Cor ${c}`} style={{ background: c }} onClick={() => setV({ ...v, avatarColor: c })} className={clsx("size-6 rounded-full", v.avatarColor === c && "ring-2 ring-ink ring-offset-2")} />)}</div></div>
+          <div className="flex flex-wrap items-center gap-4"><Avatar person={v} size={56} /><div role="radiogroup" aria-label="Cor do avatar" className="flex flex-wrap gap-2.5">{[...new Set([me.avatarColor, ...PALETTE])].map((c) => <button key={c} type="button" role="radio" aria-checked={v.avatarColor === c} aria-label={`Cor ${c}`} style={{ background: c }} onClick={() => setV({ ...v, avatarColor: c })} className={clsx("size-8 rounded-full", v.avatarColor === c && "ring-2 ring-ink ring-offset-2 ring-offset-sheet")} />)}</div></div>
           <Field label="Nome">{(p) => <input {...p} required minLength={2} className="field" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} />}</Field>
           <Field label="Cargo">{(p) => <input {...p} className="field" value={v.jobTitle} onChange={(e) => setV({ ...v, jobTitle: e.target.value })} />}</Field>
           <Button type="submit" variant="primary" loading={save.isPending}>Salvar perfil</Button>

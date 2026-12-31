@@ -49,18 +49,18 @@ function Reports({ project }: { project: ProjectDetail }) {
   return (
     <div ref={root} className="space-y-6">
       <div className="flex flex-wrap items-end gap-3">
-        <label><span className="block text-soft">De</span><input type="date" className="field h-8 w-auto" value={range.from} max={range.to} onChange={(e) => setRange({ ...range, from: e.target.value })} /></label>
-        <label><span className="block text-soft">Até</span><input type="date" className="field h-8 w-auto" value={range.to} min={range.from} onChange={(e) => setRange({ ...range, to: e.target.value })} /></label>
+        <label><span className="block text-soft">De</span><input type="date" className="field w-auto" value={range.from} max={range.to} onChange={(e) => setRange({ ...range, from: e.target.value })} /></label>
+        <label><span className="block text-soft">Até</span><input type="date" className="field w-auto" value={range.to} min={range.from} onChange={(e) => setRange({ ...range, to: e.target.value })} /></label>
         {[30, 60, 90].map((d) => <Button key={d} variant="ghost" onClick={() => setRange({ from: addDays(localDay(), 1 - d), to: localDay() })}>{d} dias</Button>)}
         <div className="flex gap-2 sm:ml-auto"><Button icon={Download} onClick={() => exportCsv(name, r, s)}>Exportar CSV</Button><Button icon={FileText} loading={printing} onClick={pdf}>Exportar PDF</Button></div>
       </div>
       {r.sprints.length > 0 && (
         <section className="space-y-4">
-          <div className="flex flex-wrap items-center gap-3"><h2 className="text-lg">Sprint</h2><select aria-label="Sprint do relatório" className="field h-8 w-auto py-0" value={sprintId} onChange={(e) => router.replace(`?sprint=${e.target.value}`, { scroll: false })}>{r.sprints.map((x) => <option key={x.id} value={x.id}>{x.name}{x.state === "ACTIVE" ? " (ativo)" : ""}</option>)}</select>
+          <div className="flex flex-wrap items-center gap-3"><h2 className="text-lg">Sprint</h2><select aria-label="Sprint do relatório" className="field w-auto" value={sprintId} onChange={(e) => router.replace(`?sprint=${e.target.value}`, { scroll: false })}>{r.sprints.map((x) => <option key={x.id} value={x.id}>{x.name}{x.state === "ACTIVE" ? " (ativo)" : ""}</option>)}</select>
             {s && <p className="text-soft">Planejado: {nf(s.sprint.committed)} pontos. {s.sprint.state === "COMPLETED" ? "Concluído" : "Concluído até agora"}: {nf(s.sprint.completed ?? s.done.reduce((t, i) => t + (i.points ?? 0), 0))}.</p>}</div>
           {s && <div className="grid gap-4 xl:grid-cols-2">
-            <Figure title="Burndown" note="Pontos que faltam a cada dia"><Lines step data={s.burn} series={[{ key: "ideal", name: "Ritmo ideal", color: "#A9A3B5", dashed: true }, { key: "remaining", name: "Restante", color: "#7A3B5E" }]} /></Figure>
-            <Figure title="Burnup" note="Pontos concluídos em relação ao escopo"><Lines step data={s.burn} series={[{ key: "scope", name: "Escopo", color: "#5F566A", dashed: true }, { key: "done", name: "Concluído", color: "#2F8F6B" }]} /></Figure>
+            <Figure title="Burndown" note="Pontos que faltam a cada dia"><Lines step data={s.burn} series={[{ key: "ideal", name: "Ritmo ideal", color: "var(--todo)", dashed: true }, { key: "remaining", name: "Restante", color: "var(--ion)" }]} /></Figure>
+            <Figure title="Burnup" note="Pontos concluídos em relação ao escopo"><Lines step data={s.burn} series={[{ key: "scope", name: "Escopo", color: "var(--edge)", dashed: true }, { key: "done", name: "Concluído", color: "var(--done)" }]} /></Figure>
           </div>}
           {s && <div className="panel space-y-4 p-4"><h2>Relatório do sprint</h2>{s.sprint.goal && <p className="text-soft">Objetivo: {s.sprint.goal}</p>}{items("Concluídas", s.done)}{items(s.sprint.state === "COMPLETED" ? "Não concluídas" : "Em aberto", s.open)}{items("Removidas durante o sprint", s.removed)}</div>}
         </section>
@@ -68,13 +68,13 @@ function Reports({ project }: { project: ProjectDetail }) {
       <section className="space-y-4">
         <div><h2 className="text-lg">Projeto</h2><p className="text-soft">No período: {r.totals.created} criadas, {r.totals.resolved} resolvidas, tempo médio de conclusão de {r.totals.averageDays === null ? "sem dados" : `${nf(r.totals.averageDays)} dias`}.</p></div>
         <div className="grid gap-4 xl:grid-cols-2">
-          {project.type === "SCRUM" && <Figure title="Velocidade" note="Pontos planejados e concluídos por sprint" empty={!r.velocity.length}><Columns data={r.velocity} x="name" series={[{ key: "committed", name: "Planejado", color: "#C9C3D1" }, { key: "completed", name: "Concluído", color: "#2F8F6B" }]} /></Figure>}
+          {project.type === "SCRUM" && <Figure title="Velocidade" note="Pontos planejados e concluídos por sprint" empty={!r.velocity.length}><Columns data={r.velocity} x="name" series={[{ key: "committed", name: "Planejado", color: "var(--todo)" }, { key: "completed", name: "Concluído", color: "var(--done)" }]} /></Figure>}
           <Figure title="Fluxo cumulativo" note="Tarefas em cada etapa ao fim do dia"><Areas data={r.cumulativeFlow} series={(["DONE", "DOING", "TODO"] as const).map((c) => ({ key: c, name: { DONE: "Concluído", DOING: "Em andamento", TODO: "A fazer" }[c], color: CATEGORY_COLOR[c] }))} /></Figure>
-          <Figure title="Criadas e resolvidas" note="Tarefas por dia" empty={!r.totals.created && !r.totals.resolved}><Columns data={r.createdVsResolved} x="day" series={[{ key: "created", name: "Criadas", color: "#A65A1F" }, { key: "resolved", name: "Resolvidas", color: "#2F8F6B" }]} /></Figure>
-          <Figure title="Tempo médio de conclusão" note="Dias entre criação e conclusão, por tipo" empty={!r.leadTimeByType.length}><Ranking unit="Dias" data={r.leadTimeByType.map((x) => ({ ...x, name: TYPE_LABEL[x.name], color: "#7A3B5E" }))} /></Figure>
+          <Figure title="Criadas e resolvidas" note="Tarefas por dia" empty={!r.totals.created && !r.totals.resolved}><Columns data={r.createdVsResolved} x="day" series={[{ key: "created", name: "Criadas", color: "var(--todo)" }, { key: "resolved", name: "Resolvidas", color: "var(--done)" }]} /></Figure>
+          <Figure title="Tempo médio de conclusão" note="Dias entre criação e conclusão, por tipo" empty={!r.leadTimeByType.length}><Ranking unit="Dias" data={r.leadTimeByType.map((x) => ({ ...x, name: TYPE_LABEL[x.name], color: "var(--ion)" }))} /></Figure>
           <Figure title="Tarefas por status" note="Tarefas criadas no período" empty={!r.totals.created}><Ranking data={r.byStatus.map((x) => ({ ...x, color: CATEGORY_COLOR[x.category] }))} /></Figure>
           <Figure title="Distribuição por prioridade" note="Tarefas criadas no período" empty={!r.totals.created}><Ranking data={r.byPriority.map((x) => ({ value: x.value, name: PRIORITY_LABEL[x.name as PriorityName], color: PRIORITY_COLOR[x.name as PriorityName] }))} /></Figure>
-          <Figure title="Distribuição por responsável" note="Tarefas criadas no período" empty={!r.totals.created}><Ranking data={r.byAssignee.map((x) => ({ ...x, color: "#7A3B5E" }))} /></Figure>
+          <Figure title="Distribuição por responsável" note="Tarefas criadas no período" empty={!r.totals.created}><Ranking data={r.byAssignee.map((x) => ({ ...x, color: "var(--ion)" }))} /></Figure>
         </div>
       </section>
     </div>

@@ -61,7 +61,7 @@ export function CreateIssue() {
   );
   return (
     <Modal open title="Criar tarefa" onClose={close} size="lg" footer={<>
-      <label className="mr-auto flex items-center gap-2"><input type="checkbox" className="accent-plum" checked={another} onChange={(e) => setAnother(e.target.checked)} />Criar outra em seguida</label>
+      <label className="mr-auto flex items-center gap-2"><input type="checkbox" checked={another} onChange={(e) => setAnother(e.target.checked)} />Criar outra em seguida</label>
       <Button onClick={close}>Cancelar</Button><Button type="submit" form="criar-tarefa" variant="primary" loading={create.isPending} disabled={!project}>Criar tarefa</Button></>}>
       <form id="criar-tarefa" noValidate onSubmit={handleSubmit((v) => create.mutate(v))} className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">

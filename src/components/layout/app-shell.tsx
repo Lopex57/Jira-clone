@@ -42,7 +42,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { shortcuts, set, createIssue } = useUi();
   return (
     <div className="flex h-dvh flex-col">
-      <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:z-[90] focus:bg-white focus:p-2">Ir para o conteúdo</a>
+      <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:z-[90] focus:bg-card focus:p-2">Ir para o conteúdo</a>
       <Topbar />
       <div className="flex min-h-0 flex-1">
         <Sidebar />
@@ -51,7 +51,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {createIssue && <CreateIssue />}
       <IssueModal />
       <Modal title="Atalhos de teclado" open={shortcuts} onClose={() => set({ shortcuts: false })} size="sm">
-        <dl className="divide-y">{SHORTCUTS.map(([k, label]) => <div key={k} className="flex justify-between gap-4 py-2"><dt>{label}</dt><dd><kbd className="rounded-sm border bg-wash px-1.5 py-0.5 font-sans text-xs">{k}</kbd></dd></div>)}</dl>
+        <dl className="divide-y">{SHORTCUTS.map(([k, label]) => <div key={k} className="flex justify-between gap-4 py-2"><dt>{label}</dt><dd><kbd className="rounded-sm border bg-ground px-1.5 py-0.5 font-sans text-xs">{k}</kbd></dd></div>)}</dl>
       </Modal>
     </div>
   );

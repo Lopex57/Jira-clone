@@ -26,7 +26,7 @@ function Settings({ project }: { project: ProjectDetail }) {
   const editable = can(project.role, "project.edit");
   return (
     <div className="space-y-5">
-      <div role="tablist" aria-label="Configurações" className="flex gap-5 overflow-x-auto border-b">{(Object.keys(TABS) as Tab[]).map((t) => <button key={t} role="tab" type="button" aria-selected={tab === t} onClick={() => router.replace(`?aba=${t}`)} className={clsx("-mb-px border-b-2 pb-2 font-medium whitespace-nowrap", tab === t ? "border-plum text-plum-dark" : "border-transparent text-soft hover:text-ink")}>{TABS[t]}</button>)}</div>
+      <div role="tablist" aria-label="Configurações" className="flex gap-5 overflow-x-auto border-b">{(Object.keys(TABS) as Tab[]).map((t) => <button key={t} role="tab" type="button" aria-selected={tab === t} onClick={() => router.replace(`?aba=${t}`)} className={clsx("-mb-px border-b-2 pb-2 font-medium whitespace-nowrap", tab === t ? "border-ion text-ink" : "border-transparent text-soft hover:text-ink")}>{TABS[t]}</button>)}</div>
       {!editable && <p className="text-soft">Seu perfil permite consultar, mas não alterar estas configurações.</p>}
       {tab === "geral" && <General project={project} editable={editable} />}
       {tab === "pessoas" && <Members project={project} editable={editable} />}

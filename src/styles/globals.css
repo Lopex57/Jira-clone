@@ -1,48 +1,65 @@
 @import "tailwindcss";
-@import "@fontsource-variable/schibsted-grotesk/wght.css";
+@import "@fontsource-variable/sn-pro/wght.css";
 
-@theme {
-  --font-sans: "Schibsted Grotesk Variable", system-ui, sans-serif;
-  --color-ink: #241c2b;
-  --color-soft: #5f566a;
-  --color-line: #e2dee7;
-  --color-wash: #f5f4f7;
-  --color-panel: #ebe8ef;
-  --color-plum: #7a3b5e;
-  --color-plum-dark: #612b49;
-  --color-plum-wash: #f6ebf1;
-  --color-gold: #d99a1c;
-  --color-leaf: #2f8f6b;
-  --color-rust: #b23a2e;
-  --radius-sm: 3px;
-  --radius-md: 5px;
-  --radius-lg: 8px;
+/* Planos, do fundo para a frente: ground (janela e raias), sheet (folha da tela), card (cartões e campos).
+   Um só acento, ion, para ação, seleção e avanço. alert e ember avisam prazo e erro. */
+:root, .claro {
+  --ground: #e5ecec; --sheet: #f6f9f9; --card: #ffffff;
+  --ink: #0e1b1f; --soft: #4a5c61; --line: #d3dcdd; --edge: #6d8084;
+  --ion: #006f6c; --ion-strong: #005856; --on-ion: #ffffff; --tint: #cbe8e5;
+  --alert: #a83800; --ember: #fce7dc;
+  --todo: #a3b3b6; --doing: #4fa8a3; --done: #006f6c;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%234a5c61' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
+}
+
+@theme inline {
+  --font-sans: "SN Pro Variable", ui-rounded, "Segoe UI", system-ui, sans-serif;
+  --color-ground: var(--ground); --color-sheet: var(--sheet); --color-card: var(--card);
+  --color-ink: var(--ink); --color-soft: var(--soft); --color-line: var(--line); --color-edge: var(--edge);
+  --color-ion: var(--ion); --color-ion-strong: var(--ion-strong); --color-on-ion: var(--on-ion); --color-tint: var(--tint);
+  --color-alert: var(--alert); --color-ember: var(--ember);
+  /* O canto de dentro é o de fora menos a folga: raia de 24 com folga de 8 recebe cartão de 16. */
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 20px; --radius-2xl: 24px; --radius-3xl: 32px;
 }
 
 @layer base {
-  * { border-color: var(--color-line); }
+  * { border-color: var(--line); }
   html, body { height: 100%; }
-  body { background: #fff; color: var(--color-ink); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  body { background: var(--ground); color: var(--ink); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
   button, [role="button"], select, summary { cursor: pointer; }
-  button:disabled { cursor: not-allowed; }
-  :focus-visible { outline: 2px solid var(--color-plum); outline-offset: 1px; }
-  h1 { font-size: 23px; font-weight: 640; letter-spacing: -0.015em; line-height: 1.2; }
-  h2 { font-size: 15px; font-weight: 640; }
+  button:disabled, select:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2.5px solid var(--ion); outline-offset: 2px; }
+  input[type="checkbox"] { width: 18px; height: 18px; flex: none; accent-color: var(--ion); }
+  h1 { font-size: 32px; font-weight: 300; letter-spacing: -0.02em; line-height: 1.12; }
+  h2 { font-size: 16px; font-weight: 600; }
+  summary { border-radius: 8px; }
 }
 
 @layer components {
-  .field { @apply w-full rounded-md border border-[#c9c3d1] bg-white px-2.5 py-1.5 text-sm text-ink placeholder:text-[#7b7386] hover:border-[#a79fb3] focus:border-plum focus:outline-none focus:ring-1 focus:ring-plum disabled:bg-wash disabled:text-soft; }
-  select.field { @apply pr-7; }
-  .panel { @apply rounded-lg border bg-white; }
+  .field { @apply h-10 w-full rounded-full border-[1.5px] border-edge bg-card px-4 text-[15px] text-ink placeholder:text-soft placeholder:opacity-100 hover:border-soft focus:border-ion focus:outline-none focus:ring-2 focus:ring-ion/30 disabled:bg-ground disabled:text-soft disabled:opacity-100; }
+  .field[aria-invalid="true"] { @apply border-2 border-alert; }
+  textarea.field { @apply h-auto rounded-xl py-2.5; }
+  select.field { @apply appearance-none truncate bg-no-repeat pr-10; background-image: var(--chevron); background-position: right 12px center; }
+  /* Superfície rebaixada e lista de faixas dentro dela. */
+  .panel { @apply rounded-2xl bg-ground; }
+  .rows { @apply grid gap-1 rounded-2xl bg-ground p-2; }
+  .rows > li { @apply rounded-lg bg-card; }
+  .strips { @apply w-full border-separate border-spacing-x-0 border-spacing-y-1 text-left; }
+  .strips th { @apply px-3 pt-1 pb-0.5 text-[13px] font-medium text-soft; }
+  .strips tbody td { @apply h-11 bg-card px-3; }
+  .strips tbody tr:hover td { @apply bg-tint; }
+  .strips tbody td:first-child { @apply rounded-l-lg; }
+  .strips tbody td:last-child { @apply rounded-r-lg; }
   .rich { @apply leading-relaxed; }
   .rich :is(p, ul, ol, pre, blockquote, h1, h2, h3) + * { margin-top: 0.6em; }
   .rich ul { list-style: disc; padding-left: 1.3em; }
   .rich ol { list-style: decimal; padding-left: 1.3em; }
-  .rich h1, .rich h2, .rich h3 { font-size: 1.1em; font-weight: 650; }
-  .rich a { color: var(--color-plum); text-decoration: underline; }
-  .rich code { background: var(--color-panel); padding: 0.1em 0.3em; border-radius: 3px; font-size: 0.92em; }
-  .rich pre { background: var(--color-wash); padding: 0.7em; border-radius: 5px; overflow-x: auto; }
-  .rich blockquote { border-left: 3px solid var(--color-line); padding-left: 0.8em; color: var(--color-soft); }
+  .rich h1, .rich h2, .rich h3 { font-size: 1.15em; font-weight: 600; letter-spacing: 0; }
+  .rich a { color: var(--ion); text-decoration: underline; text-underline-offset: 3px; }
+  .rich code { background: var(--ground); padding: 0.1em 0.45em; border-radius: 8px; font-size: 0.92em; }
+  .rich pre { background: var(--ground); padding: 0.8em 1em; border-radius: 16px; overflow-x: auto; }
+  .rich pre code { padding: 0; }
+  .rich blockquote { background: var(--ground); padding: 0.6em 1em; border-radius: 16px; color: var(--soft); }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -37,7 +37,7 @@ export function Catalog({ project, kind }: { project: ProjectDetail; kind: "comp
           const inside = issues?.filter((x) => (versions ? x.versionId === i.id : x.componentIds.includes(i.id))) ?? [];
           return <li key={i.id} className="flex flex-wrap items-center gap-x-6 gap-y-2 p-4">
             <div className="min-w-48 flex-1"><p className="flex items-center gap-2 font-semibold">{i.name}{versions && <StatusChip name={i.released ? "Lançada" : "Em preparo"} category={i.released ? "DONE" : "TODO"} />}</p>{i.description && <p>{i.description}</p>}{i.releaseDate && <p className="text-soft">Lançamento em {formatDay(i.releaseDate, { day: "2-digit", month: "long", year: "numeric" })}</p>}</div>
-            <div className="w-52"><Weave threads={inside.map((x) => category.get(x.statusId)!)} height={10} /><Link className="text-xs text-plum hover:underline" href={`/busca?q=${encodeURIComponent(`project = "${project.key}" AND ${text.field} = "${i.name.replace(/["\\]/g, "\\$&")}"`)}`}>{inside.length} tarefas</Link></div>
+            <div className="w-52"><Weave threads={inside.map((x) => category.get(x.statusId)!)} height={10} /><Link className="text-xs text-ion hover:underline" href={`/busca?q=${encodeURIComponent(`project = "${project.key}" AND ${text.field} = "${i.name.replace(/["\\]/g, "\\$&")}"`)}`}>{inside.length} tarefas</Link></div>
             {editable && <div className="flex"><IconButton label={`Editar ${i.name}`} icon={Pencil} onClick={() => setEditing(i)} /><IconButton label={`Excluir ${i.name}`} icon={Trash2} onClick={() => setRemoving(i)} /></div>}
           </li>;
         })}</ul></>}
@@ -45,7 +45,7 @@ export function Catalog({ project, kind }: { project: ProjectDetail; kind: "comp
         {editing && <div className="space-y-4">
           <Field label="Nome">{(p) => <input {...p} className="field" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} />}</Field>
           <Field label="Descrição">{(p) => <textarea {...p} rows={2} className="field" value={editing.description} onChange={(e) => setEditing({ ...editing, description: e.target.value })} />}</Field>
-          {versions && <><Field label="Data de lançamento">{(p) => <input {...p} type="date" className="field" value={editing.releaseDate ?? ""} onChange={(e) => setEditing({ ...editing, releaseDate: e.target.value })} />}</Field><label className="flex items-center gap-2"><input type="checkbox" className="accent-plum" checked={editing.released} onChange={(e) => setEditing({ ...editing, released: e.target.checked })} />Já foi lançada</label></>}
+          {versions && <><Field label="Data de lançamento">{(p) => <input {...p} type="date" className="field" value={editing.releaseDate ?? ""} onChange={(e) => setEditing({ ...editing, releaseDate: e.target.value })} />}</Field><label className="flex items-center gap-2"><input type="checkbox" checked={editing.released} onChange={(e) => setEditing({ ...editing, released: e.target.checked })} />Já foi lançada</label></>}
         </div>}
       </Modal>
       <Confirm open={!!removing} title={`Excluir ${removing?.name ?? ""}`} text="As tarefas continuam no projeto, sem este vínculo." action="Excluir" loading={remove.isPending} onClose={() => setRemoving(null)} onConfirm={() => remove.mutate(removing!.id)} />

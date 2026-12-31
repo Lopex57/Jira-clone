@@ -27,7 +27,7 @@ export function ActivityList({ items, onOpen }: { items: Activity[]; onOpen?: (k
         <li key={a.id} className="flex gap-2.5">
           <Avatar person={a.actor ?? { name: "Eixo", avatarColor: "#5F566A" }} size={26} />
           <div className="min-w-0">
-            <p className="break-words"><strong className="font-semibold">{a.actor?.name ?? "Sistema"}</strong> {describe(a)}{a.issue && onOpen && <> em <button type="button" className="text-plum hover:underline" onClick={() => onOpen(a.issue!.key)}>{a.issue.key} {a.issue.title}</button></>}</p>
+            <p className="break-words"><strong className="font-semibold">{a.actor?.name ?? "Sistema"}</strong> {describe(a)}{a.issue && onOpen && <> em <button type="button" className="text-ion hover:underline" onClick={() => onOpen(a.issue!.key)}>{a.issue.key} {a.issue.title}</button></>}</p>
             <p className="text-xs text-soft">{timeAgo(a.createdAt)}</p>
           </div>
         </li>

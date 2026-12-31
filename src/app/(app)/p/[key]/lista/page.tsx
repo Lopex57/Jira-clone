@@ -31,9 +31,9 @@ function List({ project }: { project: ProjectDetail }) {
     <div className="space-y-3">
       {filter.bar}
       <div className="overflow-x-auto rounded-lg border"><table className="w-full text-left">
-        <thead className="bg-wash"><tr>{COLUMNS.map(([id, label, cls]) => <th key={id} className={`px-3 py-2 font-medium ${cls}`} aria-sort={sort.by === id ? (sort.dir === 1 ? "ascending" : "descending") : undefined}><button type="button" className="flex items-center gap-1" onClick={() => setSort({ by: id, dir: sort.by === id ? (-sort.dir as 1 | -1) : 1 })}>{label}{sort.by === id && (sort.dir === 1 ? <ArrowUp size={14} /> : <ArrowDown size={14} />)}</button></th>)}</tr></thead>
+        <thead className="bg-ground"><tr>{COLUMNS.map(([id, label, cls]) => <th key={id} className={`px-3 py-2 font-medium ${cls}`} aria-sort={sort.by === id ? (sort.dir === 1 ? "ascending" : "descending") : undefined}><button type="button" className="flex items-center gap-1" onClick={() => setSort({ by: id, dir: sort.by === id ? (-sort.dir as 1 | -1) : 1 })}>{label}{sort.by === id && (sort.dir === 1 ? <ArrowUp size={14} /> : <ArrowDown size={14} />)}</button></th>)}</tr></thead>
         <tbody className="divide-y">{rows.map((i) => { const s = status.get(i.statusId)!; const person = people.get(i.assigneeId ?? ""); return (
-          <tr key={i.id} className="hover:bg-wash">
+          <tr key={i.id} className="hover:bg-tint">
             <td className="px-3 py-2 whitespace-nowrap"><span className="flex items-center gap-2"><TypeIcon type={i.type} />{i.key}</span></td>
             <td className="max-w-md px-3 py-2"><button type="button" className="block w-full truncate text-left hover:underline" onClick={() => open(i.key)}>{i.title}</button></td>
             <td className="px-3 py-2"><StatusChip {...s} /></td>

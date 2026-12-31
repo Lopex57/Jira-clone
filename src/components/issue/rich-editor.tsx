@@ -21,8 +21,8 @@ export function RichEditor({ value, onChange, label }: { value: string; onChange
     ["bulletList", "Lista", List, () => c().toggleBulletList().run()], ["orderedList", "Lista numerada", ListOrdered, () => c().toggleOrderedList().run()], ["blockquote", "Citação", Quote, () => c().toggleBlockquote().run()], ["codeBlock", "Código", Code, () => c().toggleCodeBlock().run()],
   ] as const;
   return (
-    <div className="rounded-md border border-[#c9c3d1] focus-within:border-plum focus-within:ring-1 focus-within:ring-plum">
-      <div className="flex flex-wrap gap-0.5 border-b p-1">{tools.map(([name, text, icon, run]) => <IconButton key={name} label={text} icon={icon} aria-pressed={active.includes(name)} className={clsx("h-7 w-7!", active.includes(name) && "bg-panel")} onClick={run} />)}</div>
+    <div className="rounded-md border border-edge focus-within:border-ion focus-within:ring-1 focus-within:ring-ion">
+      <div className="flex flex-wrap gap-0.5 border-b p-1">{tools.map(([name, text, icon, run]) => <IconButton key={name} label={text} icon={icon} aria-pressed={active.includes(name)} className={clsx("h-7 w-7!", active.includes(name) && "bg-ground")} onClick={run} />)}</div>
       <EditorContent editor={editor} />
     </div>
   );

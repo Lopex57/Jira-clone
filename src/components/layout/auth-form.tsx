@@ -31,15 +31,15 @@ export function AuthForm({ title, text, inputs, schema, submit, path, extra, onD
   });
   return (
     <form onSubmit={send} noValidate className="space-y-4">
-      <div><h1 className="text-xl">{title}</h1>{text && <p className="mt-1 text-soft">{text}</p>}</div>
-      {failure && <p role="alert" className="rounded-md bg-[#fbeae8] px-3 py-2 text-rust">{failure}</p>}
+      <div><h1>{title}</h1>{text && <p className="mt-1 text-soft">{text}</p>}</div>
+      {failure && <p role="alert" className="rounded-xl bg-ember px-4 py-3 font-medium text-alert">{failure}</p>}
       {inputs.map((i) => (
         <Field key={i.name} label={i.label} hint={i.hint} error={errors[i.name]?.message as string}>
-          {(p) => <input {...p} {...register(i.name)} type={i.type ?? "text"} autoComplete={i.autoComplete} className="field py-2" />}
+          {(p) => <input {...p} {...register(i.name)} type={i.type ?? "text"} autoComplete={i.autoComplete} className="field h-12" />}
         </Field>
       ))}
-      <Button type="submit" variant="primary" loading={isSubmitting} className="h-10 w-full">{submit}</Button>
-      {footer && <div className="flex flex-wrap justify-between gap-2 text-sm [&_a]:text-plum [&_a]:underline">{footer}</div>}
+      <Button type="submit" variant="primary" loading={isSubmitting} className="h-12 w-full">{submit}</Button>
+      {footer && <div className="flex flex-wrap justify-between gap-2 text-sm [&_a]:text-ion [&_a]:underline">{footer}</div>}
     </form>
   );
 }
