@@ -9,6 +9,7 @@ Os fluxos de trabalho são inspirados em ferramentas como o Jira. O nome, a marc
 ## Conteúdo
 
 - [Funcionalidades](#funcionalidades)
+- [Identidade visual](#identidade-visual)
 - [Rodar no computador](#rodar-no-computador)
 - [Publicar na Vercel](#publicar-na-vercel)
 - [Tecnologias](#tecnologias)
@@ -36,6 +37,53 @@ Os fluxos de trabalho são inspirados em ferramentas como o Jira. O nome, a marc
 ![Visão geral](docs/visao-geral.png)
 
 ![Cronograma](docs/cronograma.png)
+
+## Identidade visual
+
+O nome vem da linha que dá direção ao trabalho. A marca e a interface usam só três formas, sempre com pontas redondas: linha, arco e ponto.
+
+| Tema claro | Tema escuro |
+|---|---|
+| ![Quadro no tema claro](docs/quadro.png) | ![Quadro no tema escuro](docs/quadro-escuro.png) |
+
+![Quadro, backlog e tarefa no celular](docs/celular.png)
+
+### Situação pela forma
+
+A situação da tarefa aparece igual no quadro, nas listas e no cronograma, e não depende só da cor:
+
+| Situação | Forma |
+|---|---|
+| A fazer | Pontos |
+| Em andamento | Linha pela metade, seguida de pontos |
+| Em revisão (a última de duas ou mais colunas em andamento) | Linha inteira com nó aberto |
+| Concluída | Linha inteira com nó cheio |
+
+### Cores
+
+Três planos separam as áreas no lugar de linhas divisórias. O íon é o único acento: marca ação, seleção e avanço.
+
+| Uso | Variável | Claro | Escuro |
+|---|---|---|---|
+| Fundo e raias | `--ground` | `#E5ECEC` | `#081113` |
+| Folha da tela | `--sheet` | `#F6F9F9` | `#0F1C1F` |
+| Cartões e campos | `--card` | `#FFFFFF` | `#1A2A2E` |
+| Texto | `--ink` | `#0E1B1F` | `#EAF3F3` |
+| Texto de apoio | `--soft` | `#4A5C61` | `#9DB1B5` |
+| Íon | `--ion` | `#006F6C` | `#5CEBDD` |
+| Aviso | `--alert` | `#A83800` | `#FFA36B` |
+
+### Letra e cantos
+
+A letra é a [SN Pro](https://github.com/supernotes/sn-pro) (licença OFL), servida pelo próprio site. Os cantos seguem uma regra: o de dentro é o de fora menos a folga. Uma raia de 24 com folga de 8 recebe cartões de 16. Botões e campos são pílulas.
+
+### Onde mudar
+
+- Cores, letra e cantos: `src/styles/globals.css`.
+- Botões, campos e janelas: `src/components/ui/kit.tsx`.
+- Formas de situação, barra do sprint e ícones: `src/components/ui/marks.tsx`.
+- Logotipo: `src/components/ui/logo.tsx`.
+- Tema: segue o aparelho até a pessoa escolher no pé do menu (`src/hooks/use-theme.ts`).
 
 ## Rodar no computador
 
@@ -100,7 +148,7 @@ O que muda em relação ao computador:
 |---|---|
 | **Next.js 16** e **React 19** | Páginas, rotas da API e compilação |
 | **TypeScript** | Tipos compartilhados entre servidor e interface |
-| **Tailwind CSS 4** | Estilos, com as cores e a tipografia do Eixo definidas em `globals.css` |
+| **Tailwind CSS 4** | Estilos, com a [identidade visual](#identidade-visual) em variáveis |
 | **Radix UI** e **Lucide** | Base acessível de janelas e menus; ícones |
 | **TanStack Query** | Busca de dados, memória local e atualização otimista |
 | **Zustand** | Estado da interface, como barra lateral e janela de criação |
@@ -224,7 +272,7 @@ erDiagram
 
 ## Testes
 
-São 19 testes unitários e 21 no navegador. Eles cobrem cadastro, permissões, quadro, sprints, relatórios, busca, tempo real e uso no celular.
+São 19 testes unitários e 22 no navegador. Eles cobrem cadastro, permissões, quadro, sprints, relatórios, busca, tempo real, tema escuro e uso no celular.
 
 Os testes no navegador usam o banco `trama_test`, apagado a cada execução. Antes da primeira vez:
 
