@@ -15,6 +15,6 @@ export default defineConfig({
     command: "npm run db:reset && npm start",
     url: `${url}/entrar`,
     timeout: 90_000,
-    env: { DATABASE_URL: database, PORT: "3100", APP_URL: url, UPLOAD_DIR: "./test-results/uploads", AUTH_RATE_LIMIT: "200", SMTP_URL: "" },
+    env: { DATABASE_URL: database, PORT: "3100", APP_URL: url, UPLOAD_DIR: "./test-results/uploads", AUTH_RATE_LIMIT: "200", SMTP_URL: "smtp://127.0.0.1:2526", MAIL_FROM: "Trama <teste@demo.local>" },
   },
 });

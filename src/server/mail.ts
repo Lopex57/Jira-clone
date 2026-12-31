@@ -1,10 +1,27 @@
-import nodemailer from "nodemailer";
+import nodemailer, { type Transporter } from "nodemailer";
 
-/** Sem SMTP_URL, a mensagem aparece no terminal do servidor. */
+const { SMTP_URL, GMAIL_USER, GMAIL_APP_PASSWORD, MAIL_FROM } = process.env;
+const timeouts = { connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 12_000 };
+
+/** Gmail com senha de app ou qualquer servidor SMTP. Sem nenhum dos dois, não há envio. */
+const transport: Transporter | null = SMTP_URL
+  ? nodemailer.createTransport({ url: SMTP_URL, ...timeouts })
+  : GMAIL_USER && GMAIL_APP_PASSWORD
+    ? // O Google mostra a senha de app em blocos separados por espaço.
+      nodemailer.createTransport({ service: "gmail", auth: { user: GMAIL_USER.trim(), pass: GMAIL_APP_PASSWORD.replace(/\s/g, "") }, ...timeouts })
+    : null;
+const from = MAIL_FROM || (GMAIL_USER ? `Trama <${GMAIL_USER.trim()}>` : "Trama <nao-responda@exemplo.com>");
+
+const report = (error: unknown) => (console.error("Falha no envio de e-mail:", (error as Error).message), false);
+
+/** Confere se o servidor de e-mail aceita a conexão e a senha. */
+export const mailReady = async () => !!transport && transport.verify().then(() => true, report);
+
+/** Devolve se a mensagem foi enviada. Sem servidor configurado, ela aparece no registro do servidor. */
 export async function sendMail(to: string, subject: string, text: string) {
-  if (!process.env.SMTP_URL) {
-    console.log(`\n[e-mail não enviado: SMTP_URL vazio]\nPara: ${to}\nAssunto: ${subject}\n${text}\n`);
-    return;
+  if (!transport) {
+    console.log(`\n[e-mail não enviado: sem servidor configurado]\nPara: ${to}\nAssunto: ${subject}\n${text}\n`);
+    return false;
   }
-  await nodemailer.createTransport(process.env.SMTP_URL).sendMail({ from: process.env.MAIL_FROM, to, subject, text });
+  return transport.sendMail({ from, to, subject, text }).then(() => true, report);
 }

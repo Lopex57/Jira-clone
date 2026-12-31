@@ -1,3 +1,4 @@
+import { createServer } from "node:net";
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
 
 export const PASSWORD = "trama-demo-2026";
@@ -24,4 +25,35 @@ export async function drag(page: Page, from: ReturnType<Page["locator"]>, to: Re
   await page.mouse.move(b.x + b.width / 2 + offset.x, b.y + b.height / 2 + offset.y, { steps: 14 });
   await page.waitForTimeout(150);
   await page.mouse.up();
+}
+
+/** Servidor de e-mail mínimo: guarda o texto das mensagens recebidas. */
+export async function mailServer(port: number) {
+  const inbox: string[] = [];
+  const server = createServer((socket) => {
+    let buffer = "";
+    let data = false;
+    socket.on("error", () => {});
+    socket.write("220 teste\r\n");
+    socket.on("data", (chunk) => {
+      buffer += chunk;
+      for (let end; (end = buffer.indexOf(data ? "\r\n.\r\n" : "\r\n")) >= 0; ) {
+        const line = buffer.slice(0, end);
+        buffer = buffer.slice(end + (data ? 5 : 2));
+        if (data) {
+          const body = line.slice(line.indexOf("\r\n\r\n") + 4);
+          const kind = line.match(/Content-Transfer-Encoding: (\S+)/i)?.[1].toLowerCase();
+          inbox.push(kind === "base64" ? Buffer.from(body, "base64").toString() : kind === "quoted-printable" ? body.replace(/=\r\n/g, "").replace(/=([0-9A-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16))) : body);
+          data = false;
+          socket.write("250 ok\r\n");
+        } else if (/^DATA/i.test(line)) {
+          data = true;
+          socket.write("354 ok\r\n");
+        } else if (/^QUIT/i.test(line)) socket.end("221 ok\r\n");
+        else socket.write("250 ok\r\n");
+      }
+    });
+  });
+  await new Promise<void>((done) => server.listen(port, "127.0.0.1", done));
+  return { inbox, close: () => server.close() };
 }

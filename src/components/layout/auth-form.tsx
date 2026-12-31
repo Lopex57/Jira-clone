@@ -11,7 +11,7 @@ type Input = { name: string; label: string; type?: string; autoComplete?: string
 
 /** Formulário único para entrada, cadastro, recuperação e convite. */
 export function AuthForm({ title, text, inputs, schema, submit, path, extra, onDone, footer }: {
-  title: string; text?: string; inputs: Input[]; schema: z.ZodType<FieldValues, FieldValues>; submit: string; path: string; extra?: object; onDone?: () => void; footer?: ReactNode;
+  title: string; text?: string; inputs: Input[]; schema: z.ZodType<FieldValues, FieldValues>; submit: string; path: string; extra?: object; onDone?: (result: unknown) => void; footer?: ReactNode;
 }) {
   const router = useRouter();
   const [failure, setFailure] = useState("");
@@ -19,8 +19,8 @@ export function AuthForm({ title, text, inputs, schema, submit, path, extra, onD
   const send = handleSubmit(async (values) => {
     setFailure("");
     try {
-      await api("POST", path, { ...values, ...extra });
-      if (onDone) onDone();
+      const result = await api("POST", path, { ...values, ...extra });
+      if (onDone) onDone(result);
       else {
         router.replace("/");
         router.refresh();
