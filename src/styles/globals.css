@@ -47,6 +47,7 @@
   .strips { @apply w-full border-separate border-spacing-x-0 border-spacing-y-1 text-left; }
   .strips th { @apply px-3 pt-1 pb-0.5 text-[13px] font-medium text-soft; }
   .strips tbody td { @apply h-11 bg-card px-3; }
+  .strips tbody tr { clip-path: inset(0 round 16px); }
   .strips tbody tr:hover td { @apply bg-tint; }
   .strips tbody td:first-child { @apply rounded-l-lg; }
   .strips tbody td:last-child { @apply rounded-r-lg; }

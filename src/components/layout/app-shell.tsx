@@ -46,7 +46,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col gap-2 lg:gap-3">
         <Topbar />
-        <main id="conteudo" className="min-h-0 flex-1 overflow-y-auto rounded-2xl bg-sheet lg:rounded-3xl">{children}</main>
+        <div className="min-h-0 flex-1 overflow-hidden rounded-2xl bg-sheet lg:rounded-3xl"><main id="conteudo" className="h-full overflow-y-auto">{children}</main></div>
       </div>
       {createIssue && <CreateIssue />}
       <IssueModal />

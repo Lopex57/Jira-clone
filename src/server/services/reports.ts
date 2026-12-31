@@ -3,6 +3,7 @@ import type { CategoryName } from "@/lib/labels";
 import type { Actor } from "../auth";
 import { projectAccess } from "../access";
 import { db } from "../db";
+import { statusShapes } from "./issues";
 
 export type SprintEntry = { points: number; addedAt: string; removedAt: string | null; resolvedAt: string | null };
 
@@ -117,8 +118,9 @@ export async function dashboard(actor: Actor, projectId: string | null, period: 
     db.sprint.findMany({ where: { state: "ACTIVE", project }, include: { project: { select: { key: true, name: true } }, issues: { where: { deletedAt: null }, orderBy: { rank: "asc" }, include: { status: true } } } }),
     db.activityLog.findMany({ where: { project, OR: [{ issueId: null }, { issue: { deletedAt: null } }] }, orderBy: { createdAt: "desc" }, take: 12, include: { actor: { select: { name: true, avatarColor: true } }, issue: { select: { number: true, title: true } }, project: { select: { key: true } } } }),
   ]);
+  const shapes = await statusShapes([...issues, ...sprints].map((x) => x.projectId));
   const open = issues.filter((i) => i.status.category !== "DONE");
-  const card = (i: (typeof issues)[number]) => ({ key: `${i.project.key}-${i.number}`, title: i.title, type: i.type, priority: i.priority, status: i.status.name, category: i.status.category, dueDate: toDay(i.dueDate) });
+  const card = (i: (typeof issues)[number]) => ({ key: `${i.project.key}-${i.number}`, title: i.title, type: i.type, priority: i.priority, status: i.status.name, category: i.status.category, shape: shapes.get(i.statusId), dueDate: toDay(i.dueDate) });
   const doneDays = issues.filter((i) => i.resolvedAt).map((i) => localDay(i.resolvedAt!));
   const inPeriod = doneDays.filter((d) => d >= from).length;
   return {
@@ -133,7 +135,7 @@ export async function dashboard(actor: Actor, projectId: string | null, period: 
     byCategory: (["TODO", "DOING", "DONE"] as const).map((name) => ({ name, value: issues.filter((i) => i.status.category === name).length })),
     byPriority: ["HIGHEST", "HIGH", "MEDIUM", "LOW", "LOWEST"].map((name) => ({ name, value: open.filter((i) => i.priority === name).length })),
     productivity: dayRange(from, today).map((day) => ({ day, done: doneDays.filter((d) => d === day).length })),
-    sprints: sprints.map((s) => ({ id: s.id, name: s.name, project: s.project, endDate: toDay(s.endDate), threads: s.issues.filter((i) => i.type !== "SUBTASK").map((i) => i.status.category) })),
+    sprints: sprints.map((s) => ({ id: s.id, name: s.name, project: s.project, endDate: toDay(s.endDate), threads: s.issues.filter((i) => i.type !== "SUBTASK").map((i) => shapes.get(i.statusId) ?? i.status.category) })),
     activity: activity.map((a) => ({ id: a.id, action: a.action, field: a.field, fromValue: a.fromValue, toValue: a.toValue, createdAt: a.createdAt.toISOString(), actor: a.actor, issue: a.issue && { key: `${a.project.key}-${a.issue.number}`, title: a.issue.title }, projectKey: a.project.key })),
   };
 }

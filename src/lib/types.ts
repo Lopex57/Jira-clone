@@ -1,5 +1,5 @@
 import type { RoleName } from "./permissions";
-import type { CategoryName, IssueTypeName, PriorityName } from "./labels";
+import type { CategoryName, Shape, IssueTypeName, PriorityName } from "./labels";
 export type { IssueCard, IssueDetail } from "@/server/services/issues";
 export type { Dashboard, ProjectReport, SprintReport } from "@/server/services/reports";
 
@@ -18,5 +18,5 @@ export type ProjectSummary = { id: string; key: string; name: string; descriptio
 export type Me = { id: string; name: string; email: string; avatarColor: string; jobTitle: string | null; prefs: { widgets?: string[] }; role: RoleName; workspaceId: string; unread: number; workspaces: { id: string; name: string }[]; canCreateProject: boolean; canAdminUsers: boolean };
 export type Activity = { id: string; action: string; field: string | null; fromValue: string | null; toValue: string | null; createdAt: string; actor: { name: string; avatarColor: string } | null; issue?: { key: string; title: string } | null; projectKey?: string };
 export type Notice = { id: string; type: string; title: string; link: string; readAt: string | null; createdAt: string };
-export type SearchResult = { total: number; pages: number; issues: (import("@/server/services/issues").IssueCard & { status: { name: string; category: CategoryName }; assignee: { name: string; avatarColor: string } | null; sprintName: string | null })[] };
+export type SearchResult = { total: number; pages: number; issues: (import("@/server/services/issues").IssueCard & { status: { name: string; category: CategoryName; shape?: Shape }; assignee: { name: string; avatarColor: string } | null; sprintName: string | null })[] };
 export type { CategoryName, IssueTypeName, PriorityName };

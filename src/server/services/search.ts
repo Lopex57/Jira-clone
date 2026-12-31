@@ -5,7 +5,7 @@ import type { Actor } from "../auth";
 import { visibleProjects } from "../access";
 import { db, type Prisma } from "../db";
 import { badRequest } from "../errors";
-import { cardInclude, toCard } from "./issues";
+import { cardInclude, statusShapes, toCard } from "./issues";
 
 type Where = Prisma.IssueWhereInput;
 type Clause = Extract<Node, { kind: "clause" }>;
@@ -141,10 +141,11 @@ export async function searchIssues(actor: Actor, query: string, page: number) {
       db.issue.count({ where }),
       db.issue.findMany({ where, orderBy, take: size, skip: page * size, include: { ...cardInclude, status: true, assignee: true, sprint: true } }),
     ]);
+    const shapes = await statusShapes(rows.map((r) => r.projectId));
     return {
       total,
       pages: Math.ceil(total / size),
-      issues: rows.map((r) => ({ ...toCard(r), status: { name: r.status.name, category: r.status.category }, assignee: r.assignee && { name: r.assignee.name, avatarColor: r.assignee.avatarColor }, sprintName: r.sprint?.name ?? null })),
+      issues: rows.map((r) => ({ ...toCard(r), status: { name: r.status.name, category: r.status.category, shape: shapes.get(r.statusId) }, assignee: r.assignee && { name: r.assignee.name, avatarColor: r.assignee.avatarColor }, sprintName: r.sprint?.name ?? null })),
     };
   } catch (error) {
     if (error instanceof QueryError) throw badRequest(error.message);

@@ -45,28 +45,28 @@ function Reports({ project }: { project: ProjectDetail }) {
       setPrinting(false);
     }
   };
-  const items = (title: string, list: SprintReport["done"]) => list.length > 0 && <div><h3 className="mb-1 font-semibold">{title} ({list.length})</h3><ul className="divide-y rounded-md border">{list.map((i) => <li key={i.key} className="flex items-center gap-2 px-3 py-1.5"><TypeIcon type={i.type} /><button type="button" className="min-w-0 flex-1 truncate text-left hover:underline" onClick={() => open(i.key)}><span className="mr-2 text-soft">{i.key}</span>{i.title}</button><StatusChip name={i.status} category={i.category} /><span className="w-8 text-right tabular-nums">{i.points ?? "-"}</span></li>)}</ul></div>;
+  const items = (title: string, list: SprintReport["done"]) => list.length > 0 && <div><h3 className="mb-2 font-semibold">{title} ({list.length})</h3><ul className="rows p-0!">{list.map((i) => <li key={i.key} className="flex items-center min-h-11 gap-2.5 px-3 py-1"><TypeIcon type={i.type} /><button type="button" className="min-w-0 flex-1 truncate text-left hover:underline" onClick={() => open(i.key)}><span className="mr-2 text-soft">{i.key}</span>{i.title}</button><span className="w-9 shrink-0 sm:w-30"><StatusChip name={i.status} category={i.category} /></span><span className="w-8 text-right tabular-nums">{i.points ?? "-"}</span></li>)}</ul></div>;
   return (
     <div ref={root} className="space-y-6">
       <div className="flex flex-wrap items-end gap-3">
-        <label><span className="block text-soft">De</span><input type="date" className="field w-auto" value={range.from} max={range.to} onChange={(e) => setRange({ ...range, from: e.target.value })} /></label>
-        <label><span className="block text-soft">Até</span><input type="date" className="field w-auto" value={range.to} min={range.from} onChange={(e) => setRange({ ...range, to: e.target.value })} /></label>
+        <label><span className="mb-1 block pl-1 text-sm font-semibold">De</span><input type="date" className="field w-auto" value={range.from} max={range.to} onChange={(e) => setRange({ ...range, from: e.target.value })} /></label>
+        <label><span className="mb-1 block pl-1 text-sm font-semibold">Até</span><input type="date" className="field w-auto" value={range.to} min={range.from} onChange={(e) => setRange({ ...range, to: e.target.value })} /></label>
         {[30, 60, 90].map((d) => <Button key={d} variant="ghost" onClick={() => setRange({ from: addDays(localDay(), 1 - d), to: localDay() })}>{d} dias</Button>)}
         <div className="flex gap-2 sm:ml-auto"><Button icon={Download} onClick={() => exportCsv(name, r, s)}>Exportar CSV</Button><Button icon={FileText} loading={printing} onClick={pdf}>Exportar PDF</Button></div>
       </div>
       {r.sprints.length > 0 && (
         <section className="space-y-4">
-          <div className="flex flex-wrap items-center gap-3"><h2 className="text-lg">Sprint</h2><select aria-label="Sprint do relatório" className="field w-auto" value={sprintId} onChange={(e) => router.replace(`?sprint=${e.target.value}`, { scroll: false })}>{r.sprints.map((x) => <option key={x.id} value={x.id}>{x.name}{x.state === "ACTIVE" ? " (ativo)" : ""}</option>)}</select>
+          <div className="flex flex-wrap items-center gap-3"><h2 className="text-2xl font-light!">Sprint</h2><select aria-label="Sprint do relatório" className="field w-auto" value={sprintId} onChange={(e) => router.replace(`?sprint=${e.target.value}`, { scroll: false })}>{r.sprints.map((x) => <option key={x.id} value={x.id}>{x.name}{x.state === "ACTIVE" ? " (ativo)" : ""}</option>)}</select>
             {s && <p className="text-soft">Planejado: {nf(s.sprint.committed)} pontos. {s.sprint.state === "COMPLETED" ? "Concluído" : "Concluído até agora"}: {nf(s.sprint.completed ?? s.done.reduce((t, i) => t + (i.points ?? 0), 0))}.</p>}</div>
           {s && <div className="grid gap-4 xl:grid-cols-2">
             <Figure title="Burndown" note="Pontos que faltam a cada dia"><Lines step data={s.burn} series={[{ key: "ideal", name: "Ritmo ideal", color: "var(--todo)", dashed: true }, { key: "remaining", name: "Restante", color: "var(--ion)" }]} /></Figure>
             <Figure title="Burnup" note="Pontos concluídos em relação ao escopo"><Lines step data={s.burn} series={[{ key: "scope", name: "Escopo", color: "var(--edge)", dashed: true }, { key: "done", name: "Concluído", color: "var(--done)" }]} /></Figure>
           </div>}
-          {s && <div className="panel space-y-4 p-4"><h2>Relatório do sprint</h2>{s.sprint.goal && <p className="text-soft">Objetivo: {s.sprint.goal}</p>}{items("Concluídas", s.done)}{items(s.sprint.state === "COMPLETED" ? "Não concluídas" : "Em aberto", s.open)}{items("Removidas durante o sprint", s.removed)}</div>}
+          {s && <div className="panel space-y-5 p-5"><h2>Relatório do sprint</h2>{s.sprint.goal && <p className="text-soft">Objetivo: {s.sprint.goal}</p>}{items("Concluídas", s.done)}{items(s.sprint.state === "COMPLETED" ? "Não concluídas" : "Em aberto", s.open)}{items("Removidas durante o sprint", s.removed)}</div>}
         </section>
       )}
       <section className="space-y-4">
-        <div><h2 className="text-lg">Projeto</h2><p className="text-soft">No período: {r.totals.created} criadas, {r.totals.resolved} resolvidas, tempo médio de conclusão de {r.totals.averageDays === null ? "sem dados" : `${nf(r.totals.averageDays)} dias`}.</p></div>
+        <div><h2 className="text-2xl font-light!">Projeto</h2><p className="text-soft">No período: {r.totals.created} criadas, {r.totals.resolved} resolvidas, tempo médio de conclusão de {r.totals.averageDays === null ? "sem dados" : `${nf(r.totals.averageDays)} dias`}.</p></div>
         <div className="grid gap-4 xl:grid-cols-2">
           {project.type === "SCRUM" && <Figure title="Velocidade" note="Pontos planejados e concluídos por sprint" empty={!r.velocity.length}><Columns data={r.velocity} x="name" series={[{ key: "committed", name: "Planejado", color: "var(--todo)" }, { key: "completed", name: "Concluído", color: "var(--done)" }]} /></Figure>}
           <Figure title="Fluxo cumulativo" note="Tarefas em cada etapa ao fim do dia"><Areas data={r.cumulativeFlow} series={(["DONE", "DOING", "TODO"] as const).map((c) => ({ key: c, name: { DONE: "Concluído", DOING: "Em andamento", TODO: "A fazer" }[c], color: CATEGORY_COLOR[c] }))} /></Figure>

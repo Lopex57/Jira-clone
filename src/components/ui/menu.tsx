@@ -13,7 +13,7 @@ export function Menu({ trigger, items, header, align = "end" }: { trigger: React
       <M.Trigger asChild>{trigger}</M.Trigger>
       <M.Portal>
         <M.Content align={align} sideOffset={4} className="z-[60] max-h-[70vh] min-w-48 overflow-y-auto rounded-xl border bg-card p-2 shadow-xl">
-          {header && <div className="mb-1 border-b px-3 pt-1 pb-2.5">{header}</div>}
+          {header && <div className="px-3 pt-1 pb-2.5">{header}</div>}
           {items.map((item, i) =>
             !item ? null : item === "separator" ? <M.Separator key={i} className="my-1 h-px bg-line" /> : (
               <M.Item key={i} disabled={item.disabled} onSelect={item.onSelect} className={clsx("flex cursor-pointer items-center gap-2.5 rounded-md px-3 py-2 outline-none data-disabled:opacity-50 data-highlighted:bg-tint", item.danger && "text-alert")}>

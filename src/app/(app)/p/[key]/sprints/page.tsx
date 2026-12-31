@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ProjectPage } from "@/components/layout/page";
 import { CompleteSprint, SprintForm } from "@/components/planning/sprint-dialogs";
 import { Button, buttonClass, Empty } from "@/components/ui/kit";
-import { Weave } from "@/components/ui/marks";
+import { shapesOf, Weave } from "@/components/ui/marks";
 import { useAction, useIssues } from "@/hooks/queries";
 import { api } from "@/lib/api";
 import { formatDay } from "@/lib/dates";
@@ -22,7 +22,7 @@ function Sprints({ project }: { project: ProjectDetail }) {
   const [dialog, setDialog] = useState<{ kind: "edit" | "start" | "complete"; sprint: Sprint } | null>(null);
   const completed = project.sprints.filter((s) => s.state === "COMPLETED").slice(-3);
   const velocity = completed.length ? Math.round(completed.reduce((t, s) => t + (s.completedPoints ?? 0), 0) / completed.length) : null;
-  const category = new Map(project.statuses.map((s) => [s.id, s.category]));
+  const category = shapesOf(project.statuses);
   const manage = can(project.role, "sprint.manage") && !project.archived;
   if (!project.sprints.length) return <Empty title="Nenhum sprint ainda" text="Crie o primeiro sprint e escolha as tarefas no backlog." />;
   return (
@@ -33,7 +33,7 @@ function Sprints({ project }: { project: ProjectDetail }) {
         if (state === "COMPLETED") list.reverse();
         return list.length > 0 && (
           <section key={state}><h2 className="mb-2">{{ ACTIVE: "Em andamento", PLANNED: "Planejados", COMPLETED: "Histórico" }[state]}</h2>
-            <ul className="divide-y rounded-lg border">{list.map((s) => {
+            <ul className="rows">{list.map((s) => {
               const inside = issues?.filter((i) => i.sprintId === s.id && i.type !== "SUBTASK") ?? [];
               const doneIssues = inside.filter((i) => category.get(i.statusId) === "DONE");
               const sum = (x: typeof inside) => x.reduce((t, i) => t + (i.storyPoints ?? 0), 0);
@@ -41,7 +41,7 @@ function Sprints({ project }: { project: ProjectDetail }) {
               return (
                 <li key={s.id} className="grid gap-x-6 gap-y-2 p-4 md:grid-cols-[1fr_260px_auto] md:items-center">
                   <div className="min-w-0"><p className="font-semibold">{s.name}</p><p className="text-soft">{SPRINT_STATE_LABEL[s.state]}{s.startDate && `, ${formatDay(s.startDate)} a ${formatDay(s.endDate)}`}</p>{s.goal && <p className="mt-1">{s.goal}</p>}</div>
-                  <div className="space-y-1"><Weave threads={inside.map((i) => category.get(i.statusId)!)} height={10} /><p className="text-[13px] text-soft">{s.completedPoints ?? sum(doneIssues)} de {planned} pontos, {doneIssues.length} finalizadas e {inside.length - doneIssues.length} pendentes</p></div>
+                  <div className="space-y-2"><Weave threads={inside.map((i) => category.get(i.statusId)!)} /><p className="text-[13px] text-soft">{s.completedPoints ?? sum(doneIssues)} de {planned} pontos, {doneIssues.length} finalizadas e {inside.length - doneIssues.length} pendentes</p></div>
                   <div className="flex gap-2">
                     {s.state !== "PLANNED" && <Link href={`/p/${project.key}/relatorios?sprint=${s.id}`} className={buttonClass()}>Relatório</Link>}
                     {manage && s.state !== "COMPLETED" && <Button onClick={() => setDialog({ kind: "edit", sprint: s })}>Editar</Button>}

@@ -3,10 +3,10 @@ import type { ReactNode } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatDay } from "@/lib/dates";
 
-const axis = { tick: { fontSize: 12, fill: "var(--soft)" }, tickLine: false, axisLine: { stroke: "var(--line)" } };
+const axis = { tick: { fontSize: 13, fill: "var(--soft)" }, tickLine: false, axisLine: { stroke: "var(--line)" } };
 const grid = <CartesianGrid vertical={false} stroke="var(--line)" />;
 const tooltip = { contentStyle: { borderRadius: 16, borderColor: "var(--line)", background: "var(--card)", color: "var(--ink)", fontSize: 14 }, labelFormatter: (l: ReactNode) => (/^\d{4}-/.test(String(l)) ? formatDay(String(l), { day: "2-digit", month: "long" }) : l), isAnimationActive: false };
-const legend = <Legend iconType="plainline" wrapperStyle={{ fontSize: 12 }} />;
+const legend = <Legend iconType="circle" iconSize={9} wrapperStyle={{ fontSize: 13, paddingTop: 6 }} formatter={(name) => <span style={{ color: "var(--ink)" }}>{name}</span>} />;
 
 export function Figure({ title, note, empty, height = 250, children, className }: { title: string; note: string; empty?: boolean; height?: number; children: ReactNode; className?: string }) {
   return (
@@ -35,7 +35,7 @@ export const Columns = ({ data, series, x, ...size }: { data: object[]; series: 
 );
 /** Barras horizontais com o valor ao lado: boas para comparar categorias com nome. */
 export const Ranking = ({ data, unit = "Tarefas", ...size }: { data: { name: string; value: number | null; color: string }[]; unit?: string; width?: number; height?: number }) => (
-  <BarChart data={data} layout="vertical" margin={{ left: 6, right: 34 }} {...size}><XAxis type="number" hide allowDecimals={false} /><YAxis type="category" dataKey="name" width={112} {...axis} axisLine={false} tick={{ fontSize: 12, fill: "var(--ink)" }} /><Tooltip cursor={{ fill: "var(--tint)" }} {...tooltip} />
-    <Bar dataKey="value" name={unit} maxBarSize={22} radius={11} isAnimationActive={false}>{data.map((d) => <Cell key={d.name} fill={d.color} />)}<LabelList dataKey="value" position="right" fontSize={12} fill="var(--ink)" /></Bar>
+  <BarChart data={data} layout="vertical" margin={{ left: 6, right: 34 }} {...size}><XAxis type="number" hide allowDecimals={false} /><YAxis type="category" dataKey="name" width={112} {...axis} axisLine={false} tick={{ fontSize: 13, fill: "var(--ink)" }} /><Tooltip cursor={{ fill: "var(--tint)" }} {...tooltip} />
+    <Bar dataKey="value" name={unit} maxBarSize={22} radius={11} isAnimationActive={false}>{data.map((d) => <Cell key={d.name} fill={d.color} />)}<LabelList dataKey="value" position="right" fontSize={13} fill="var(--ink)" /></Bar>
   </BarChart>
 );
