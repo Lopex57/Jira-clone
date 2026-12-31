@@ -1,0 +1,2 @@
+/** Roda antes da primeira pintura: usa a escolha guardada neste navegador ou, sem ela, o tema do aparelho. */
+export const THEME_SCRIPT = `(function(){var e=document.documentElement,q=matchMedia("(prefers-color-scheme: dark)");function s(){try{return localStorage.getItem("tema")}catch(x){return null}}function a(){var t=s();e.classList.toggle("escuro",t?t==="escuro":q.matches)}a();q.addEventListener("change",a)})()`;
