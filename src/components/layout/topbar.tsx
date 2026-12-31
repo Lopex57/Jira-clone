@@ -6,7 +6,8 @@ import { useParams, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useDeferredValue, useRef, useState } from "react";
 import { Avatar, Button, IconButton } from "@/components/ui/kit";
-import { Logo, ProjectIcon, TypeIcon } from "@/components/ui/marks";
+import { Logo } from "@/components/ui/logo";
+import { ProjectIcon, TypeIcon } from "@/components/ui/marks";
 import { Menu, Popover } from "@/components/ui/menu";
 import { useAction, useMe, useNotices, useProjects } from "@/hooks/queries";
 import { api } from "@/lib/api";
@@ -34,7 +35,7 @@ export function Topbar() {
   return (
     <header className="flex h-13 shrink-0 items-center gap-1.5 border-b px-2 sm:gap-2 sm:px-3">
       <Button variant="ghost" icon={MenuIcon} aria-label="Abrir menu" className="shrink-0 lg:hidden" onClick={() => set({ drawer: !drawer })} />
-      <Link href="/" className="flex items-center gap-2 px-1 text-lg font-bold tracking-tight" aria-label="Trama, visão geral"><Logo /><span className="hidden sm:inline">Trama</span></Link>
+      <Link href="/" className="flex shrink-0 items-center px-2 pb-1.5" aria-label="Eixo, visão geral"><Logo height={18} /></Link>
       <Menu align="start" trigger={<Button variant="ghost" className="max-w-52 max-md:hidden">{current ? <><ProjectIcon {...current} size={18} /><span className="truncate">{current.name}</span></> : "Projetos"}<ChevronDown size={14} /></Button>}
         items={[...(projects ?? []).filter((p) => !p.archived).slice(0, 12).map((p) => ({ label: `${p.name} (${p.key})`, onSelect: () => router.push(`/p/${p.key}/quadro`) })), "separator" as const, { label: "Ver todos os projetos", onSelect: () => router.push("/projetos") }, me?.canCreateProject && { label: "Criar projeto", icon: FolderPlus, onSelect: () => router.push("/projetos?novo=1") }]} />
       <QuickSearch />
