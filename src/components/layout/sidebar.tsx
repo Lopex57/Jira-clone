@@ -1,6 +1,6 @@
 "use client";
 import clsx from "clsx";
-import { BarChart3, Blocks, CalendarDays, ChartNoAxesGantt, ClipboardList, Columns3, FolderKanban, House, IterationCw, ListTodo, PanelLeftClose, PanelLeftOpen, Settings, Tags, TextSearch, Users, X, Zap, type LucideIcon } from "lucide-react";
+import { BarChart3, Blocks, CalendarDays, ChartNoAxesGantt, ClipboardList, Columns3, Contrast, FolderKanban, House, IterationCw, ListTodo, PanelLeftClose, PanelLeftOpen, Settings, Tags, TextSearch, Users, X, Zap, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { useEffect } from "react";
@@ -9,6 +9,7 @@ import { Logo, Symbol } from "@/components/ui/logo";
 import { ProjectIcon } from "@/components/ui/marks";
 import { useProject } from "@/hooks/queries";
 import { PROJECT_TYPE_LABEL } from "@/lib/labels";
+import { useTheme } from "@/hooks/use-theme";
 import { useUi } from "@/store/ui";
 
 type Item = [slug: string, label: string, icon: LucideIcon, scrumOnly?: boolean];
@@ -24,7 +25,9 @@ export function Sidebar() {
   const { key } = useParams<{ key?: string }>();
   const { data: project } = useProject(key);
   useEffect(() => set({ drawer: false }), [pathname, set]);
+  const { dark, toggle } = useTheme();
   const small = collapsed && !drawer;
+  const theme = dark ? "Usar tema claro" : "Usar tema escuro";
 
   const link = ([slug, label, Icon]: Item, href: string) => {
     const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -56,7 +59,10 @@ export function Sidebar() {
             </div>
           )}
         </div>
-        <div className="hidden pt-2 lg:block"><IconButton side="right" label={collapsed ? "Abrir barra lateral" : "Recolher barra lateral"} icon={collapsed ? PanelLeftOpen : PanelLeftClose} onClick={() => set({ collapsed: !collapsed })} /></div>
+        <div className={clsx("flex gap-1 pt-2", small && "flex-col")}>
+          {small ? <IconButton side="right" label={theme} icon={Contrast} onClick={toggle} /> : <button type="button" onClick={toggle} className="flex h-10 flex-1 items-center gap-3 rounded-full px-4 text-left text-soft hover:bg-tint"><Contrast size={19} strokeWidth={1.9} className="shrink-0" />{theme}</button>}
+          <IconButton className="max-lg:hidden" side="right" label={collapsed ? "Abrir barra lateral" : "Recolher barra lateral"} icon={collapsed ? PanelLeftOpen : PanelLeftClose} onClick={() => set({ collapsed: !collapsed })} />
+        </div>
       </nav>
     </>
   );

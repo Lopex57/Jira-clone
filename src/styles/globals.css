@@ -4,12 +4,23 @@
 /* Planos, do fundo para a frente: ground (janela e raias), sheet (folha da tela), card (cartões e campos).
    Um só acento, ion, para ação, seleção e avanço. alert e ember avisam prazo e erro. */
 :root, .claro {
+  color-scheme: light;
   --ground: #e5ecec; --sheet: #f6f9f9; --card: #ffffff;
   --ink: #0e1b1f; --soft: #4a5c61; --line: #d3dcdd; --edge: #6d8084;
   --ion: #006f6c; --ion-strong: #005856; --on-ion: #ffffff; --tint: #cbe8e5;
   --alert: #a83800; --ember: #fce7dc;
   --todo: #a3b3b6; --doing: #4fa8a3; --done: #006f6c;
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%234a5c61' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
+}
+
+.escuro {
+  color-scheme: dark;
+  --ground: #081113; --sheet: #0f1c1f; --card: #1a2a2e;
+  --ink: #eaf3f3; --soft: #9db1b5; --line: #263a3e; --edge: #728a8f;
+  --ion: #5cebdd; --ion-strong: #8df3e9; --on-ion: #06201f; --tint: #12403f;
+  --alert: #ffa36b; --ember: #3b2417;
+  --todo: #4a5f64; --doing: #2f9c93; --done: #5cebdd;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%239db1b5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
 }
 
 @theme inline {

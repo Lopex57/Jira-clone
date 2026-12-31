@@ -163,3 +163,20 @@ for (const [name, width, height] of [["celular", 390, 844], ["tablet", 820, 1180
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 }
+
+test("tema escuro segue o aparelho e guarda a escolha", async ({ browser }) => {
+  const context = await browser.newContext({ colorScheme: "dark" });
+  const page = await context.newPage();
+  await page.goto("/entrar");
+  const html = page.locator("html");
+  await expect(html).toHaveClass(/escuro/);
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(html).not.toHaveClass(/escuro/);
+  await login(page);
+  await page.getByRole("button", { name: "Usar tema escuro" }).click();
+  await expect(html).toHaveClass(/escuro/);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Usar tema claro" })).toBeVisible();
+  await expect(html).toHaveClass(/escuro/);
+  await context.close();
+});
