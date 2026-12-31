@@ -42,7 +42,7 @@
   select.field { @apply appearance-none truncate bg-no-repeat pr-10; background-image: var(--chevron); background-position: right 12px center; }
   /* Superfície rebaixada e lista de faixas dentro dela. */
   .panel { @apply rounded-2xl bg-ground; }
-  .rows { @apply grid gap-1 rounded-2xl bg-ground p-2; }
+  .rows { @apply grid grid-cols-[minmax(0,1fr)] gap-1 rounded-2xl bg-ground p-2; }
   .rows > li { @apply rounded-lg bg-card; }
   .strips { @apply w-full border-separate border-spacing-x-0 border-spacing-y-1 text-left; }
   .strips th { @apply px-3 pt-1 pb-0.5 text-[13px] font-medium text-soft; }
@@ -50,6 +50,7 @@
   .strips tbody tr:hover td { @apply bg-tint; }
   .strips tbody td:first-child { @apply rounded-l-lg; }
   .strips tbody td:last-child { @apply rounded-r-lg; }
+  .dots { background: radial-gradient(circle, var(--edge) 1.4px, transparent 1.9px) left center / 7px 5px repeat-x; }
   .rich { @apply leading-relaxed; }
   .rich :is(p, ul, ol, pre, blockquote, h1, h2, h3) + * { margin-top: 0.6em; }
   .rich ul { list-style: disc; padding-left: 1.3em; }

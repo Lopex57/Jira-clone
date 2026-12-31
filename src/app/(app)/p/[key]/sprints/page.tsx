@@ -41,7 +41,7 @@ function Sprints({ project }: { project: ProjectDetail }) {
               return (
                 <li key={s.id} className="grid gap-x-6 gap-y-2 p-4 md:grid-cols-[1fr_260px_auto] md:items-center">
                   <div className="min-w-0"><p className="font-semibold">{s.name}</p><p className="text-soft">{SPRINT_STATE_LABEL[s.state]}{s.startDate && `, ${formatDay(s.startDate)} a ${formatDay(s.endDate)}`}</p>{s.goal && <p className="mt-1">{s.goal}</p>}</div>
-                  <div className="space-y-1"><Weave threads={inside.map((i) => category.get(i.statusId)!)} height={10} /><p className="text-xs text-soft">{s.completedPoints ?? sum(doneIssues)} de {planned} pontos, {doneIssues.length} finalizadas e {inside.length - doneIssues.length} pendentes</p></div>
+                  <div className="space-y-1"><Weave threads={inside.map((i) => category.get(i.statusId)!)} height={10} /><p className="text-[13px] text-soft">{s.completedPoints ?? sum(doneIssues)} de {planned} pontos, {doneIssues.length} finalizadas e {inside.length - doneIssues.length} pendentes</p></div>
                   <div className="flex gap-2">
                     {s.state !== "PLANNED" && <Link href={`/p/${project.key}/relatorios?sprint=${s.id}`} className={buttonClass()}>Relatório</Link>}
                     {manage && s.state !== "COMPLETED" && <Button onClick={() => setDialog({ kind: "edit", sprint: s })}>Editar</Button>}

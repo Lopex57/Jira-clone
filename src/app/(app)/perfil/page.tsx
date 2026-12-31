@@ -37,7 +37,7 @@ function Profile({ me }: { me: Me }) {
           <Field label="Senha atual">{(p) => <input {...p} required type="password" autoComplete="current-password" className="field" value={pw.currentPassword} onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })} />}</Field>
           <Field label="Nova senha" hint="Pelo menos 8 caracteres.">{(p) => <input {...p} required minLength={8} type="password" autoComplete="new-password" className="field" value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} />}</Field>
           <Button type="submit" loading={change.isPending}>Alterar senha</Button></form>
-        <section className="border-t pt-6"><h2 className="mb-2">Sessões abertas</h2><ul className="divide-y rounded-lg border">{sessions?.map((s) => <li key={s.id} className="flex items-center gap-3 px-4 py-2.5"><div className="flex-1"><p>{device(s.userAgent)}{s.current && " (esta)"}</p><p className="text-xs text-soft">Desde {new Date(s.createdAt).toLocaleString("pt-BR")}</p></div>{!s.current && <Button onClick={() => end.mutate(s.id)}>Encerrar</Button>}</li>)}</ul></section>
+        <section className="border-t pt-6"><h2 className="mb-2">Sessões abertas</h2><ul className="divide-y rounded-lg border">{sessions?.map((s) => <li key={s.id} className="flex items-center gap-3 px-4 py-2.5"><div className="flex-1"><p>{device(s.userAgent)}{s.current && " (esta)"}</p><p className="text-[13px] text-soft">Desde {new Date(s.createdAt).toLocaleString("pt-BR")}</p></div>{!s.current && <Button onClick={() => end.mutate(s.id)}>Encerrar</Button>}</li>)}</ul></section>
       </div>
     </>
   );

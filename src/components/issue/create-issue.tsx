@@ -69,7 +69,7 @@ export function CreateIssue() {
           {select("type", "Tipo", (["TASK", "STORY", "BUG", "EPIC"] as const).map((t) => [t, TYPE_LABEL[t]]))}
         </div>
         <Field label="Título" error={errors.title?.message}>{(p) => <input {...p} {...register("title")} autoFocus className="field" />}</Field>
-        <div><p className="mb-1 text-[13px] font-medium">Descrição</p><Controller key={editorKey} control={control} name="description" render={({ field }) => <RichEditor label="Descrição" value={field.value} onChange={field.onChange} />} /></div>
+        <div><p className="mb-1.5 pl-1 text-sm font-semibold">Descrição</p><Controller key={editorKey} control={control} name="description" render={({ field }) => <RichEditor label="Descrição" value={field.value} onChange={field.onChange} />} /></div>
         <div className="grid gap-4 sm:grid-cols-2">
           {select("statusId", "Status", project?.statuses.slice(1).map((s) => [s.id, s.name]) ?? [], project?.statuses[0]?.name ?? "")}
           {select("priority", "Prioridade", PRIORITIES.map((x) => [x, PRIORITY_LABEL[x]]))}
@@ -82,7 +82,7 @@ export function CreateIssue() {
           {select("versionId", "Versão", project?.versions.map((v) => [v.id, v.name]) ?? [], "Nenhuma")}
           <Field label="Labels">{(p) => <Controller control={control} name="labels" render={({ field }) => <LabelInput id={p.id} value={field.value} onChange={field.onChange} suggestions={project?.labels ?? []} />} />}</Field>
         </div>
-        {!!project?.components.length && <fieldset><legend className="mb-1 text-[13px] font-medium">Componentes</legend><Controller control={control} name="componentIds" render={({ field }) => <CheckList options={project.components} value={field.value} onChange={field.onChange} empty="" />} /></fieldset>}
+        {!!project?.components.length && <fieldset><legend className="mb-1.5 pl-1 text-sm font-semibold">Componentes</legend><Controller control={control} name="componentIds" render={({ field }) => <CheckList options={project.components} value={field.value} onChange={field.onChange} empty="" />} /></fieldset>}
       </form>
     </Modal>
   );
