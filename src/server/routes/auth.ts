@@ -21,8 +21,15 @@ async function signIn(req: Request, userId: string, workspaceId: string) {
 publicRoute("POST", "/auth/register", async ({ req }) => {
   limit(req, "register");
   const data = await parse(req, z.object({ name, email, password, jobTitle: z.string().trim().max(80).optional(), workspace: z.string().trim().max(80).optional() }));
-  if (await db.user.findUnique({ where: { email: data.email } })) throw badRequest("Já existe uma conta com esse e-mail. Entre ou recupere a senha.");
+  const existing = await db.user.findUnique({ where: { email: data.email }, include: { memberships: { orderBy: { createdAt: "asc" }, take: 1 } } });
+  // Conta liberada pelo administrador do banco (ver a migração libera_primeira_conta): escolhe outra senha uma única vez.
+  const released = existing?.memberships[0] && (await db.passwordReset.updateMany({ where: { tokenHash: `cadastro:${existing.id}`, usedAt: null, expiresAt: { gt: new Date() } }, data: { usedAt: new Date() } })).count === 1;
+  if (existing && !released) throw badRequest("Já existe uma conta com esse e-mail. Entre ou recupere a senha.");
   const passwordHash = await hashPassword(data.password);
+  if (existing) {
+    await db.$transaction([db.user.update({ where: { id: existing.id }, data: { passwordHash } }), db.session.deleteMany({ where: { userId: existing.id } })]);
+    return signIn(req, existing.id, existing.memberships[0].workspaceId);
+  }
   const { user, workspace } = await db.$transaction(async (tx) => {
     const user = await tx.user.create({ data: { name: data.name, email: data.email, passwordHash, jobTitle: data.jobTitle || null, avatarColor: AVATARS[data.name.length % AVATARS.length] } });
     const workspace = await tx.workspace.create({ data: { name: data.workspace || `Espaço de ${data.name.split(" ")[0]}`, members: { create: { userId: user.id, role: "ADMIN" } } } });
