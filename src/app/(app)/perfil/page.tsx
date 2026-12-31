@@ -26,7 +26,7 @@ function Profile({ me }: { me: Me }) {
   return (
     <>
       <PageHeader title="Perfil e segurança" />
-      <div className="max-w-xl space-y-8 p-4 sm:px-6">
+      <div className="max-w-xl space-y-8 p-4 sm:px-7">
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
           <div className="flex flex-wrap items-center gap-4"><Avatar person={v} size={56} /><div role="radiogroup" aria-label="Cor do avatar" className="flex flex-wrap gap-2.5">{[...new Set([me.avatarColor, ...PALETTE])].map((c) => <button key={c} type="button" role="radio" aria-checked={v.avatarColor === c} aria-label={`Cor ${c}`} style={{ background: c }} onClick={() => setV({ ...v, avatarColor: c })} className={clsx("size-8 rounded-full", v.avatarColor === c && "ring-2 ring-ink ring-offset-2 ring-offset-sheet")} />)}</div></div>
           <Field label="Nome">{(p) => <input {...p} required minLength={2} className="field" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} />}</Field>

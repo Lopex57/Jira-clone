@@ -39,7 +39,7 @@ export function AuthForm({ title, text, inputs, schema, submit, path, extra, onD
         </Field>
       ))}
       <Button type="submit" variant="primary" loading={isSubmitting} className="h-12 w-full">{submit}</Button>
-      {footer && <div className="flex flex-wrap justify-between gap-2 text-sm [&_a]:text-ion [&_a]:underline">{footer}</div>}
+      {footer && <div className="flex flex-wrap justify-between gap-2 [&_a]:font-medium [&_a]:text-ion [&_a]:underline [&_a]:underline-offset-4">{footer}</div>}
     </form>
   );
 }
