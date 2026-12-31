@@ -60,7 +60,7 @@ publicRoute("POST", "/auth/forgot", async ({ req }) => {
   if (user) {
     const token = newToken();
     await db.passwordReset.create({ data: { userId: user.id, tokenHash: sha256(token), expiresAt: new Date(Date.now() + 3_600_000) } });
-    await sendMail(user.email, "Redefinir sua senha no Trama", `Abra o endereço abaixo em até uma hora para criar uma nova senha:\n${appUrl()}/redefinir?token=${token}`);
+    await sendMail(user.email, "Redefinir sua senha no Eixo", `Abra o endereço abaixo em até uma hora para criar uma nova senha:\n${appUrl()}/redefinir?token=${token}`);
   }
   // A resposta não depende de a conta existir, para não revelar quem tem cadastro.
   return { ok: true, emailed };

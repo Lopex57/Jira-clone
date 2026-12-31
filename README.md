@@ -1,4 +1,4 @@
-# Trama
+# Eixo
 
 Sistema de gestão de projetos para equipes: quadro, backlog, sprints, cronograma, calendário, relatórios, automações e atualização em tempo real.
 
@@ -100,7 +100,7 @@ O que muda em relação ao computador:
 |---|---|
 | **Next.js 16** e **React 19** | Páginas, rotas da API e compilação |
 | **TypeScript** | Tipos compartilhados entre servidor e interface |
-| **Tailwind CSS 4** | Estilos, com as cores e a tipografia do Trama definidas em `globals.css` |
+| **Tailwind CSS 4** | Estilos, com as cores e a tipografia do Eixo definidas em `globals.css` |
 | **Radix UI** e **Lucide** | Base acessível de janelas e menus; ícones |
 | **TanStack Query** | Busca de dados, memória local e atualização otimista |
 | **Zustand** | Estado da interface, como barra lateral e janela de criação |

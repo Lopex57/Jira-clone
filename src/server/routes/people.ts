@@ -25,7 +25,7 @@ route("POST", "/people/invites", async ({ actor, req }) => {
   const token = newToken();
   await db.invite.create({ data: { ...data, workspaceId: actor.workspaceId, tokenHash: sha256(token), expiresAt: new Date(Date.now() + 7 * 86_400_000) } });
   const link = `${appUrl()}/convite?token=${token}`;
-  await sendMail(data.email, `${actor.name} convidou você para o Trama`, `Aceite o convite em até sete dias:\n${link}`);
+  await sendMail(data.email, `${actor.name} convidou você para o Eixo`, `Aceite o convite em até sete dias:\n${link}`);
   return { link };
 });
 

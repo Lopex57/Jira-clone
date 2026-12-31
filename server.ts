@@ -33,7 +33,7 @@ async function main() {
   jobs();
   setInterval(jobs, Number(process.env.JOBS_INTERVAL_MS || 600_000)).unref();
 
-  server.listen(port, () => console.log(`Trama em http://localhost:${port}`));
+  server.listen(port, () => console.log(`Eixo em http://localhost:${port}`));
 }
 
 main().catch((error) => {

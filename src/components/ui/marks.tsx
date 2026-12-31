@@ -1,15 +1,6 @@
 import { Bookmark, Bug, Compass, Cpu, CornerDownRight, FlaskConical, Globe, Layers, Leaf, Megaphone, Milestone, Rocket, ScrollText, ShoppingBag, SquareCheck, type LucideIcon } from "lucide-react";
 import { CATEGORY_COLOR, CATEGORY_LABEL, PRIORITIES, PRIORITY_LABEL, TYPE_LABEL, type CategoryName, type IssueTypeName, type PriorityName } from "@/lib/labels";
 
-/** Marca: fios de urdume e trama entrelaçados. */
-export const Logo = ({ size = 26 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 26 26" aria-hidden>
-    <rect x="5" y="1" width="6" height="24" rx="1.5" fill="#7A3B5E" /><rect x="15" y="1" width="6" height="24" rx="1.5" fill="#7A3B5E" />
-    <rect x="1" y="5" width="24" height="6" rx="1.5" fill="#D99A1C" /><rect x="1" y="15" width="24" height="6" rx="1.5" fill="#2F8F6B" />
-    <rect x="15" y="3.5" width="6" height="9" fill="#7A3B5E" /><rect x="5" y="13.5" width="6" height="9" fill="#7A3B5E" />
-  </svg>
-);
-
 const TYPE_ICON: Record<IssueTypeName, [LucideIcon, string]> = { EPIC: [Milestone, "#A65A1F"], STORY: [ScrollText, "#2F6F73"], TASK: [SquareCheck, "#6A5480"], BUG: [Bug, "#B23A2E"], SUBTASK: [CornerDownRight, "#5F566A"] };
 export function TypeIcon({ type, size = 16 }: { type: IssueTypeName; size?: number }) {
   const [Icon, color] = TYPE_ICON[type];

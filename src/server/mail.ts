@@ -13,7 +13,7 @@ const transport: Transporter | null = SMTP_URL
         nodemailer.createTransport({ service: "gmail", auth: { user: GMAIL_USER.trim(), pass: GMAIL_APP_PASSWORD.replace(/\s/g, "") }, ...timeouts })
       : null;
 // Sem domínio próprio, o Resend só aceita este remetente e só entrega ao dono da conta Resend.
-const from = MAIL_FROM || (RESEND_API_KEY ? "Trama <onboarding@resend.dev>" : GMAIL_USER ? `Trama <${GMAIL_USER.trim()}>` : "Trama <nao-responda@exemplo.com>");
+const from = MAIL_FROM || (RESEND_API_KEY ? "Eixo <onboarding@resend.dev>" : GMAIL_USER ? `Eixo <${GMAIL_USER.trim()}>` : "Eixo <nao-responda@exemplo.com>");
 
 const report = (error: unknown) => (console.error("Falha no envio de e-mail:", (error as Error).message), false);
 
