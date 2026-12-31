@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { call, drag, login, PASSWORD } from "./helpers";
+import { mailServer, call, drag, login, PASSWORD } from "./helpers";
 
 test("o servidor recusa ações fora do perfil", async ({ playwright }) => {
   const as = async (user: string) => {
@@ -117,10 +117,31 @@ test("convite e redefinição de senha", async ({ page, browser }) => {
   await expect(guest.getByRole("heading", { name: "Visão geral" })).toBeVisible();
   await guest.goto(link);
   await expect(guest.getByText(/expirou ou já foi usado/)).toBeVisible();
-  await guest.goto("/recuperar");
-  await guest.getByLabel("E-mail").fill("ninguem@demo.local");
-  await guest.getByRole("button", { name: "Enviar link" }).click();
+  const forgot = async (email: string) => {
+    await guest.goto("/recuperar");
+    await guest.getByLabel("E-mail").fill(email);
+    await guest.getByRole("button", { name: "Enviar link" }).click();
+  };
+  // Sem servidor de e-mail, a tela não promete uma mensagem que não vai chegar.
+  await forgot("nova@demo.local");
+  await expect(guest.getByText("O e-mail não foi enviado")).toBeVisible();
+  const mail = await mailServer(2526);
+  await forgot("ninguem@demo.local");
   await expect(guest.getByText("Confira seu e-mail")).toBeVisible();
+  expect(mail.inbox).toHaveLength(0);
+  await forgot("nova@demo.local");
+  await expect(guest.getByText("Confira seu e-mail")).toBeVisible();
+  expect(mail.inbox).toHaveLength(1);
+  const reset = mail.inbox[0].match(/https?:\/\/\S+\/redefinir\?token=\S+/)![0];
+  mail.close();
+  await guest.goto(reset);
+  await guest.getByLabel(/senha/i).first().fill("senha-nova-22");
+  await guest.getByRole("button", { name: /senha/i }).click();
+  await expect(guest.getByRole("heading", { name: "Entrar" })).toBeVisible();
+  await guest.getByLabel("E-mail").fill("nova@demo.local");
+  await guest.getByLabel("Senha").fill("senha-nova-22");
+  await guest.getByRole("button", { name: "Entrar" }).click();
+  await expect(guest.getByRole("heading", { name: "Visão geral" })).toBeVisible();
 });
 
 for (const [name, width, height] of [["celular", 390, 844], ["tablet", 820, 1180]] as const) {

@@ -246,7 +246,7 @@ npm run build
 
 - O limite de requisições fica na memória do processo. Com mais de uma instância, use Redis.
 - Fora da Vercel e atrás de um proxy, o limite de tentativas de login enxerga o endereço do proxy. Ajuste `x-trama-ip` em `server.ts`.
-- Sem `SMTP_URL`, os e-mails (recuperação e convite) aparecem no terminal.
+- Para enviar e-mails (recuperação de senha e convite), defina `GMAIL_USER` e `GMAIL_APP_PASSWORD` (senha de app do Google) ou `SMTP_URL`. Sem isso, a tela de recuperação avisa que o envio não funciona e a mensagem aparece só no registro do servidor.
 - O quadro carrega todas as tarefas do projeto de uma vez. Serve para alguns milhares; acima disso, será preciso paginar.
 - Os gráficos de sprint usam os story points atuais: reestimar uma tarefa muda também os dias anteriores.
 - Os anexos têm limite de 4 MB e não passam por verificação de vírus.

@@ -5,7 +5,7 @@ import { db } from "../db";
 import { appUrl } from "../env";
 import { badRequest, HttpError, notFound } from "../errors";
 import { clientIp, parse, publicRoute, rateLimit, route } from "../http";
-import { sendMail } from "../mail";
+import { mailReady, sendMail } from "../mail";
 
 const AVATARS = ["#7A3B5E", "#2F6F73", "#A65A1F", "#4B5AA3", "#6B7A1E", "#9C3D3D", "#3F7D55", "#6A4C93"];
 const email = z.email("Informe um e-mail válido.").trim().toLowerCase().max(200);
@@ -48,14 +48,15 @@ route("POST", "/auth/logout", async ({ actor }) => {
 publicRoute("POST", "/auth/forgot", async ({ req }) => {
   limit(req, "forgot");
   const data = await parse(req, z.object({ email }));
+  const emailed = await mailReady();
   const user = await db.user.findUnique({ where: { email: data.email } });
   if (user) {
     const token = newToken();
     await db.passwordReset.create({ data: { userId: user.id, tokenHash: sha256(token), expiresAt: new Date(Date.now() + 3_600_000) } });
     await sendMail(user.email, "Redefinir sua senha no Trama", `Abra o endereço abaixo em até uma hora para criar uma nova senha:\n${appUrl()}/redefinir?token=${token}`);
   }
-  // Mesma resposta nos dois casos, para não revelar quem tem conta.
-  return { ok: true };
+  // A resposta não depende de a conta existir, para não revelar quem tem cadastro.
+  return { ok: true, emailed };
 });
 
 publicRoute("POST", "/auth/reset", async ({ req }) => {
