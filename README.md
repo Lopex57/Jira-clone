@@ -30,6 +30,7 @@ Os fluxos de trabalho são inspirados em ferramentas como o Jira. O nome, a marc
 | Relatórios | Dez relatórios calculados do histórico, com exportação em CSV e PDF |
 | Busca | Busca rápida e consultas como `project = "DEV" AND status = "In Progress"` |
 | Automações | Gatilho, condições e ações, com registro de execuções |
+| GitHub | Commits que citam a tarefa aparecem dentro dela |
 | Equipe | Quatro perfis de permissão e convites por link |
 | Aparência | Tema claro e escuro, no computador, no tablet e no celular |
 

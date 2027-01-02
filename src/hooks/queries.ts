@@ -2,7 +2,7 @@
 import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
-import type { IssueCard, IssueDetail, Me, Notice, Person, ProjectDetail, ProjectSummary } from "@/lib/types";
+import type { GithubRepo, IssueCard, IssueDetail, Me, Notice, Person, ProjectDetail, ProjectSummary } from "@/lib/types";
 
 const get = <T,>(key: QueryKey, path: string, enabled = true) => ({ queryKey: key, queryFn: () => api<T>("GET", path), enabled });
 
@@ -11,6 +11,7 @@ export const useProjects = () => useQuery(get<ProjectSummary[]>(["projects"], "/
 export const useProject = (key?: string) => useQuery(get<ProjectDetail>(["project", key], `/projects/${key}`, !!key));
 export const useIssues = (key?: string) => useQuery(get<IssueCard[]>(["issues", key], `/projects/${key}/issues`, !!key));
 export const useIssue = (key?: string | null) => useQuery({ ...get<IssueDetail>(["issue", key], `/issues/${key}`, !!key), retry: false });
+export const useGithub = (key: string, enabled: boolean) => useQuery(get<GithubRepo[]>(["project", key, "github"], `/projects/${key}/github`, enabled));
 export const useNotices = () => useQuery(get<Notice[]>(["notifications"], "/notifications"));
 export const usePeople = () => useQuery(get<(Person & { email: string })[]>(["people"], "/people"));
 

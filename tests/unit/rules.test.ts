@@ -1,3 +1,4 @@
+import { citedNumbers, repoName } from "@/lib/github";
 import { describe, expect, it } from "vitest";
 import { addDays, dayRange, localDay } from "@/lib/dates";
 import { csvCell } from "@/lib/export";
@@ -86,5 +87,17 @@ describe("segurança e utilidades", () => {
     const issue = { priority: "HIGHEST", type: "BUG", statusId: "s", assigneeId: null };
     expect(matches([{ field: "priority", op: "eq", value: "HIGHEST" }, { field: "assignee", op: "eq", value: "" }], issue)).toBe(true);
     expect(matches([{ field: "type", op: "neq", value: "BUG" }], issue)).toBe(false);
+  });
+});
+
+describe("citações de tarefas em commits", () => {
+  it("acha as tarefas do projeto, sem repetir e sem confundir com outras chaves", () => {
+    expect(citedNumbers("DEV-12: ajusta login (dev-3, DEV-12)", "DEV")).toEqual([12, 3]);
+    expect(citedNumbers("feat/DEV-7-tela", "DEV")).toEqual([7]);
+    expect(citedNumbers("XDEV-1 A-DEV-2 DEV-3a DEV- DEVX-4 OPS-5", "DEV")).toEqual([]);
+  });
+  it("aceita o nome ou o endereço do repositório", () => {
+    expect(["Lopex57/FinancesApp", "https://github.com/Lopex57/FinancesApp", "https://github.com/Lopex57/FinancesApp.git"].map(repoName)).toEqual(Array(3).fill("Lopex57/FinancesApp"));
+    expect(["FinancesApp", "https://gitlab.com/a/b", "a/b/c", ""].map(repoName)).toEqual([null, null, null, null]);
   });
 });

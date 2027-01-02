@@ -63,7 +63,7 @@ route("POST", "/projects", async ({ actor, req }) => {
 
 route("GET", "/projects/:ref", async ({ actor, params }) => {
   const { project, role } = await projectAccess(actor, params.ref, "view");
-  const [people, statuses, sprints, components, versions, workflow, labels, favorite] = await Promise.all([
+  const [people, statuses, sprints, components, versions, workflow, labels, favorite, repos] = await Promise.all([
     projectPeople(project.id, actor.workspaceId),
     db.issueStatus.findMany({ where: { projectId: project.id }, orderBy: { position: "asc" } }),
     db.sprint.findMany({ where: { projectId: project.id }, orderBy: { createdAt: "asc" } }),
@@ -72,6 +72,7 @@ route("GET", "/projects/:ref", async ({ actor, params }) => {
     db.workflow.findUnique({ where: { projectId: project.id }, include: { transitions: true } }),
     db.label.findMany({ where: { workspaceId: actor.workspaceId }, orderBy: { name: "asc" } }),
     db.projectFavorite.count({ where: { projectId: project.id, userId: actor.userId } }),
+    db.githubRepo.count({ where: { projectId: project.id } }),
   ]);
   return {
     id: project.id, key: project.key, name: project.name, description: project.description, icon: project.icon, color: project.color, type: project.type,
@@ -82,6 +83,7 @@ route("GET", "/projects/:ref", async ({ actor, params }) => {
     versions: versions.map((v) => ({ id: v.id, name: v.name, description: v.description, releaseDate: toDay(v.releaseDate), released: !!v.releasedAt })),
     workflow: { restricted: workflow?.restricted ?? false, transitions: workflow?.transitions.map((t) => ({ fromId: t.fromId, toId: t.toId })) ?? [] },
     labels: labels.map((l) => l.name),
+    github: repos > 0,
   };
 });
 

@@ -377,6 +377,7 @@ export async function issueDetail(actor: Actor, ref: string) {
       blocks: { include: { blocked: { include: { project: true, status: true } } } },
       attachments: { orderBy: { createdAt: "desc" }, include: { uploader: { select: { name: true } } } },
       comments: { orderBy: { createdAt: "asc" }, include: { author: { select: { name: true, avatarColor: true } } } },
+      commits: { orderBy: { committedAt: "desc" }, take: 100, include: { repo: { select: { fullName: true } } } },
       activities: { orderBy: { createdAt: "desc" }, take: 200, include: { actor: { select: { name: true, avatarColor: true } } } },
     },
   });
@@ -395,6 +396,7 @@ export async function issueDetail(actor: Actor, ref: string) {
     blocks: row.blocks.filter((d) => !d.blocked.deletedAt).map((d) => ref_(d.blocked)),
     attachmentList: row.attachments.map((a) => ({ id: a.id, fileName: a.fileName, mimeType: a.mimeType, size: a.size, uploader: a.uploader.name, uploaderId: a.uploaderId, createdAt: a.createdAt.toISOString() })),
     commentList: row.comments.map((c) => ({ id: c.id, body: c.body, authorId: c.authorId, author: c.author, createdAt: c.createdAt.toISOString(), edited: c.updatedAt.getTime() - c.createdAt.getTime() > 1000 })),
+    commits: row.commits.map((c) => ({ sha: c.sha, title: c.message.split("\n")[0], author: c.author, repo: c.repo.fullName, url: `https://github.com/${c.repo.fullName}/commit/${c.sha}`, committedAt: c.committedAt.toISOString() })),
     activity: row.activities.map(({ projectId: _p, issueId: _i, createdAt, ...a }) => ({ ...a, createdAt: createdAt.toISOString() })),
   };
 }

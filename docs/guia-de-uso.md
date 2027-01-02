@@ -11,6 +11,7 @@ Para quem vai usar o Eixo no dia a dia. Não exige conhecimento técnico.
 - [Relatórios](#relatórios)
 - [Busca](#busca)
 - [Automações](#automações)
+- [GitHub](#github)
 - [Avisos](#avisos)
 - [Equipe e permissões](#equipe-e-permissões)
 - [Sua conta e o tema](#sua-conta-e-o-tema)
@@ -152,6 +153,16 @@ Cada regra tem um acontecimento, condições opcionais e uma ou mais ações.
 | Sprint iniciado, sprint concluído | Notificar o responsável pelo projeto; registrar no histórico |
 
 As condições olham prioridade, tipo, status e responsável, e valem só para acontecimentos de tarefa. Cada regra mostra as 20 últimas execuções. A ação de uma regra não dispara outra regra.
+
+## GitHub
+
+Ligue um projeto a um ou mais repositórios para ver os commits dentro das tarefas.
+
+1. Em **Configurações → GitHub**, adicione o repositório. É preciso ter permissão para editar o projeto.
+2. Siga os passos da tela para cadastrar o aviso (webhook) no GitHub, com o endereço e o segredo mostrados.
+3. Cite a tarefa na mensagem do commit, como em `DEV-12: corrige o login`.
+
+O commit aparece na seção **Código** da tarefa e no histórico. Uma mensagem pode citar várias tarefas do projeto. Commits enviados antes da ligação não entram, e o status da tarefa não muda sozinho.
 
 ## Avisos
 

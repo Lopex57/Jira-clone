@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ProjectPage } from "@/components/layout/page";
 import { ColumnsSettings, WorkflowSettings } from "@/components/project/columns-settings";
+import { GithubSettings } from "@/components/project/github-settings";
 import { ProjectForm, type ProjectValues } from "@/components/project/project-form";
 import { Avatar, Button, Confirm, IconButton, Segments } from "@/components/ui/kit";
 import { useAction, usePeople } from "@/hooks/queries";
@@ -11,7 +12,7 @@ import { api } from "@/lib/api";
 import { can, ROLE_LABEL, type RoleName } from "@/lib/permissions";
 import type { ProjectDetail } from "@/lib/types";
 
-const TABS = { geral: "Geral", pessoas: "Pessoas", colunas: "Colunas", fluxo: "Fluxo de trabalho" };
+const TABS = { geral: "Geral", pessoas: "Pessoas", colunas: "Colunas", fluxo: "Fluxo de trabalho", github: "GitHub" };
 type Tab = keyof typeof TABS;
 
 export default function Page() {
@@ -25,12 +26,13 @@ function Settings({ project }: { project: ProjectDetail }) {
   const editable = can(project.role, "project.edit");
   return (
     <div className="space-y-5">
-      <Segments tabs label="Configurações" value={tab} onChange={(t) => router.replace(`?aba=${t}`)} options={Object.entries(TABS) as [Tab, string][]} />
+      <Segments tabs label="Configurações" value={tab} onChange={(t) => router.replace(`?aba=${t}`)} options={(Object.entries(TABS) as [Tab, string][]).filter(([t]) => editable || t !== "github")} />
       {!editable && <p className="text-soft">Seu perfil permite consultar, mas não alterar estas configurações.</p>}
       {tab === "geral" && <General project={project} editable={editable} />}
       {tab === "pessoas" && <Members project={project} editable={editable} />}
       {tab === "colunas" && <ColumnsSettings key={project.statuses.map((s) => s.id + s.name + s.position).join()} project={project} editable={editable} />}
       {tab === "fluxo" && <WorkflowSettings key={project.statuses.map((s) => s.id).join()} project={project} editable={editable} />}
+      {tab === "github" && editable && <GithubSettings project={project} />}
     </div>
   );
 }

@@ -9,6 +9,7 @@ const EVENT: Record<string, (a: Activity) => string> = {
   "comment.created": () => "comentou", "comment.deleted": () => "excluiu um comentário", "attachment.created": (a) => `anexou ${a.toValue}`, "attachment.deleted": (a) => `removeu o anexo ${a.fromValue}`,
   "sprint.created": (a) => `criou ${a.toValue}`, "sprint.deleted": (a) => `excluiu ${a.fromValue}`, "sprint.started": (a) => `iniciou ${a.toValue}`, "sprint.completed": (a) => `concluiu ${a.toValue}`,
   "project.created": () => "criou o projeto", "project.updated": () => "editou o projeto", "project.archived": () => "arquivou o projeto", "project.restored": () => "reativou o projeto", "project.columns": () => "alterou as colunas do quadro",
+  "commit.linked": (a) => `registrou um commit de ${a.fromValue}: ${a.toValue}`,
   "automation.ran": (a) => `Automação: ${a.toValue}`,
 };
 const show = (a: Activity, v: string | null) => (v && a.field?.endsWith("Date") ? formatDay(v) : v ?? "vazio");
