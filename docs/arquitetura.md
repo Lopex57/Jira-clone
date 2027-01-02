@@ -126,12 +126,15 @@ erDiagram
   Project ||--o{ Sprint : "planeja"
   Project ||--o{ Issue : "contém"
   Project ||--o{ Automation : "executa"
+  Project ||--o{ GithubRepo : "liga"
+  GithubRepo ||--o{ IssueCommit : "envia"
   IssueStatus ||--o{ Issue : "classifica"
   Sprint |o--o{ Issue : "agrupa"
   Issue |o--o{ Issue : "epic ou subtarefa"
   Issue ||--o{ Comment : "recebe"
   Issue ||--o{ Attachment : "recebe"
   Issue ||--o{ ActivityLog : "registra"
+  Issue ||--o{ IssueCommit : "recebe"
   User ||--o{ Notification : "recebe"
 ```
 

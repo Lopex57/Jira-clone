@@ -13,7 +13,9 @@ export type ProjectDetail = {
   versions: { id: string; name: string; description: string; releaseDate: string | null; released: boolean }[];
   workflow: { restricted: boolean; transitions: { fromId: string; toId: string }[] };
   labels: string[];
+  github: boolean;
 };
+export type GithubRepo = { id: string; fullName: string; secret: string; url: string; lastEventAt: string | null; commits: number };
 export type ProjectSummary = { id: string; key: string; name: string; description: string; icon: string; color: string; type: ProjectDetail["type"]; lead: { name: string; avatarColor: string } | null; favorite: boolean; archived: boolean; memberCount: number; issueCount: number; role: RoleName };
 export type Me = { id: string; name: string; email: string; avatarColor: string; jobTitle: string | null; prefs: { widgets?: string[] }; role: RoleName; workspaceId: string; unread: number; workspaces: { id: string; name: string }[]; canCreateProject: boolean; canAdminUsers: boolean };
 export type Activity = { id: string; action: string; field: string | null; fromValue: string | null; toValue: string | null; createdAt: string; actor: { name: string; avatarColor: string } | null; issue?: { key: string; title: string } | null; projectKey?: string };

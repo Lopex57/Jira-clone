@@ -9,6 +9,7 @@ Referência das rotas usadas pela interface. Todas ficam em `/api`, recebem e de
 - [Tarefas](#tarefas)
 - [Sprints](#sprints)
 - [Automações](#automações)
+- [GitHub](#github)
 - [Pessoas](#pessoas)
 - [Painel, relatórios, busca e avisos](#painel-relatórios-busca-e-avisos)
 
@@ -168,6 +169,17 @@ Ao editar `title` ou `description`, envie em `baseUpdatedAt` o `updatedAt` que v
 - `field`: `priority`, `type`, `status`, `assignee`. `op`: `eq` ou `neq`.
 - `actions`: `NOTIFY_ASSIGNEE`, `NOTIFY_REPORTER`, `NOTIFY_LEAD`, `SET_PRIORITY` e `ADD_LABEL` (com `value`), `LOG_EVENT`.
 - Acontecimentos de sprint não têm condições e só aceitam `NOTIFY_LEAD` e `LOG_EVENT`.
+
+## GitHub
+
+As três primeiras exigem permissão para editar o projeto.
+
+| Rota | O que faz |
+|---|---|
+| `GET /projects/:ref/github` | Repositórios ligados, com endereço e segredo do aviso |
+| `POST /projects/:ref/github` | Liga um repositório. `repo`: `dono/nome` ou o endereço |
+| `DELETE /projects/:ref/github/:id` | Desliga e tira os commits das tarefas |
+| `POST /github/:id` | Recebe o aviso do GitHub. Não usa sessão nem `Origin`: confere a assinatura `X-Hub-Signature-256` |
 
 ## Pessoas
 

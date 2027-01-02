@@ -7,16 +7,18 @@ import { HttpError } from "./errors";
 z.config(z.locales.pt());
 
 type Handler<A> = (ctx: { actor: A; params: Record<string, string>; query: URLSearchParams; req: Request }) => Promise<unknown>;
-type Route = { method: string; parts: string[]; handler: Handler<Actor | null>; isPublic: boolean };
+type Route = { method: string; parts: string[]; handler: Handler<Actor | null>; isPublic: boolean; isHook: boolean };
 
 const routes: Route[] = [];
-const add = (method: string, path: string, handler: Handler<never>, isPublic: boolean) =>
-  routes.push({ method, parts: path.split("/").filter(Boolean), handler: handler as Handler<Actor | null>, isPublic });
+const add = (method: string, path: string, handler: Handler<never>, isPublic: boolean, isHook = false) =>
+  routes.push({ method, parts: path.split("/").filter(Boolean), handler: handler as Handler<Actor | null>, isPublic, isHook });
 
 /** Rota que exige sessão. */
 export const route = (method: string, path: string, handler: Handler<Actor>) => add(method, path, handler, false);
 /** Rota sem sessão (entrada, cadastro, recuperação). */
 export const publicRoute = (method: string, path: string, handler: Handler<null>) => add(method, path, handler, true);
+/** Aviso de outro sistema: sem sessão nem Origin. O próprio tratamento precisa conferir a assinatura. */
+export const hookRoute = (method: string, path: string, handler: Handler<null>) => add(method, path, handler, true, true);
 
 function match(method: string, path: string[]) {
   let best: { route: Route; params: Record<string, string>; statics: number } | null = null;
@@ -69,7 +71,7 @@ export async function dispatch(req: Request, path: string[]) {
   try {
     const found = match(req.method, path);
     if (!found) throw new HttpError(404, "Rota inexistente.");
-    if (req.method !== "GET") checkOrigin(req);
+    if (req.method !== "GET" && !found.route.isHook) checkOrigin(req);
     const actor = found.route.isPublic ? null : await actorFromCookie(req.headers.get("cookie"));
     if (!found.route.isPublic && !actor) throw new HttpError(401, "Sua sessão terminou. Entre novamente.");
     if (actor) rateLimit(`u:${actor.userId}`, 1200);

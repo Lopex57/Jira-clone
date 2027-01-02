@@ -1,6 +1,6 @@
 "use client";
 import * as D from "@radix-ui/react-dialog";
-import { Download, Ellipsis, Link2, Paperclip, Trash2, X } from "lucide-react";
+import { Download, Ellipsis, GitCommitHorizontal, Link2, Paperclip, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Avatar, Button, Confirm, Empty, IconButton, Segments, Skeleton } from "@/components/ui/kit";
@@ -9,6 +9,7 @@ import { Menu } from "@/components/ui/menu";
 import { useAction, useIssue, useIssues, useMe, useProject } from "@/hooks/queries";
 import { useIssueParam } from "@/hooks/use-issue-param";
 import { api } from "@/lib/api";
+import { timeAgo } from "@/lib/dates";
 import { PRIORITIES, PRIORITY_LABEL, TYPE_LABEL } from "@/lib/labels";
 import { can } from "@/lib/permissions";
 import type { IssueDetail, ProjectDetail } from "@/lib/types";
@@ -74,6 +75,7 @@ function Detail({ issue, project }: { issue: IssueDetail; project: ProjectDetail
           <Description issue={issue} editable={editable} />
           <Children issue={issue} project={project} editable={editable} />
           <Dependencies issue={issue} editable={editable} />
+          {(project.github || issue.commits.length > 0) && <Commits issue={issue} />}
           <Attachments issue={issue} editable={editable} meId={me?.id} canManage={can(issue.role, "project.edit")} />
           <section>
             <Segments tabs label="Atividade" className="mb-4" value={tab} onChange={setTab} options={[["comentarios", `Comentários (${issue.commentList.length})`], ["historico", "Histórico"]]} />
@@ -164,6 +166,21 @@ function Dependencies({ issue, editable }: { issue: IssueDetail; editable: boole
       <h2 className="mb-2">Dependências</h2>
       {list("Bloqueada por", issue.blockedBy, (id) => ({ blocked: issue.id, blocker: id }))}{list("Bloqueia", issue.blocks, (id) => ({ blocked: id, blocker: issue.id }))}
       {editable && <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (key.trim()) add.mutate(key); }}><input className="field" aria-label="Identificador da tarefa que bloqueia esta" placeholder={`Bloqueada por (ex.: ${issue.projectKey}-1)`} value={key} onChange={(e) => setKey(e.target.value)} /><Button type="submit" loading={add.isPending} disabled={!key.trim()}>Vincular</Button></form>}
+    </section>
+  );
+}
+
+function Commits({ issue }: { issue: IssueDetail }) {
+  return (
+    <section>
+      <h2 className="mb-2">Código</h2>
+      {!issue.commits.length ? <p className="text-soft">Escreva <strong className="font-semibold text-ink">{issue.key}</strong> na mensagem do commit e ele aparece aqui.</p> : (
+        <ul className="rows">{issue.commits.map((c) => <li key={c.repo + c.sha} className="flex min-h-12 items-center gap-2.5 px-3 py-1.5">
+          <GitCommitHorizontal size={18} className="shrink-0 text-soft" aria-hidden />
+          <div className="min-w-0 flex-1"><a href={c.url} target="_blank" rel="noreferrer" className="block truncate hover:underline">{c.title}</a><p className="truncate text-[13px] text-soft">{c.author}, {timeAgo(c.committedAt)} em {c.repo}</p></div>
+          <code className="text-[13px] text-soft">{c.sha.slice(0, 7)}</code>
+        </li>)}</ul>
+      )}
     </section>
   );
 }
